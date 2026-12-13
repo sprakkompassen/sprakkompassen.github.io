@@ -35,12 +35,18 @@
         return { q: L.usuk, stor: o[v], storLang: 'en', liten: o.e + ' ' + o.sv,
           alt: [{ text: L.uk, flagga: 'uk', ratt: v === 'uk' }, { text: L.us, flagga: 'us', ratt: v === 'us' }] };
       }) },
-    { id: 'hor', namn: en ? 'Listen and choose' : 'Lyssna och välj', text: en ? 'Hear a teacher say a word, choose the right one.' : 'Hör en lärare säga ett ord och välj rätt.',
-      ok: () => medLjud.length >= 4, fragor: () => blanda(medLjud).slice(0, 10).map(o => {
-        const v = o.a.us && o.a.uk ? (Math.random() < .5 ? 'us' : 'uk') : (o.a.us ? 'us' : 'uk');
-        const alt = blanda([o].concat(blanda(ORD.filter(x => x.id !== o.id)).slice(0, 3))).map(x => ({ text: x[v], ratt: x.id === o.id, lang: 'en' }));
-        return { q: L.hor, ljud: upp + o.a[v], alt };
-      }) },
+    { id: 'hor', namn: en ? 'Listen and choose' : 'Lyssna och välj',
+      text: medLjud.length >= 4 ? (en ? 'Hear a teacher say a word, choose the right one.' : 'Hör en lärare säga ett ord och välj rätt.')
+                                : (en ? 'Hear a word, choose the right one. (Computer voice until the teachers\' recordings are added.)' : 'Hör ett ord och välj rätt. (Datorröst tills lärarnas inspelningar finns.)'),
+      ok: () => ORD.length >= 4, fragor: () => {
+        // Lärarnas inspelningar när minst 4 ord är inspelade, annars datorns röst (brittisk eller amerikansk)
+        const inspelat = medLjud.length >= 4;
+        return blanda(inspelat ? medLjud : ORD).slice(0, 10).map(o => {
+          const v = inspelat ? (o.a.us && o.a.uk ? (Math.random() < .5 ? 'us' : 'uk') : (o.a.us ? 'us' : 'uk')) : (Math.random() < .5 ? 'us' : 'uk');
+          const alt = blanda([o].concat(blanda(ORD.filter(x => x.id !== o.id)).slice(0, 3))).map(x => ({ text: x[v], ratt: x.id === o.id, lang: 'en' }));
+          return inspelat ? { q: L.hor, ljud: upp + o.a[v], alt } : { q: L.hor, tal: o[v], talLang: v === 'uk' ? 'en-GB' : 'en-US', alt };
+        });
+      } },
   ];
 
   // ---------- Meningar och texter ----------
@@ -217,9 +223,21 @@
         <p class="ovq">${esc(f.q)}</p>
         ${f.stor ? `<p class="stor"${f.storLang ? ` lang="${f.storLang}"` : ''}>${esc(f.stor)}</p>` : ''}
         ${f.liten ? `<p class="liten">${esc(f.liten)}</p>` : ''}
-        ${f.ljud ? `<p><button class="knapp" id="spelaigen">${L.spela}</button></p>` : ''}
+        ${f.ljud || f.tal ? `<p><button class="knapp" id="spelaigen">${L.spela}</button></p>` : ''}
         <div class="alt">${f.alt.map((a, k) => `<button data-k="${k}"${a.lang ? ` lang="${a.lang}"` : ''}>${a.flagga ? `<img class="flagga" src="${upp}flaggor/${a.flagga}.svg" alt=""> ` : ''}${esc(a.text)}</button>`).join('')}</div>
         <div class="svar" id="svar"></div></div>`;
+      if (f.tal) {
+        const sb = document.getElementById('spelaigen');
+        const sag = () => {
+          if (!window.speechSynthesis) return;
+          speechSynthesis.cancel();
+          const r = speechSynthesis.getVoices(), re = new RegExp('^' + f.talLang.replace('-', '[-_]'), 'i');
+          const rost = r.find(x => re.test(x.lang)) || r.find(x => /^en/i.test(x.lang));
+          const u = new SpeechSynthesisUtterance(f.tal); u.lang = rost ? rost.lang : f.talLang; if (rost) u.voice = rost; u.rate = 0.85;
+          speechSynthesis.speak(u);
+        };
+        sb.onclick = sag; sag();
+      }
       if (f.ljud) {
         const sb = document.getElementById('spelaigen');
         sb.onclick = () => window.spelaLjud(f.ljud, sb);

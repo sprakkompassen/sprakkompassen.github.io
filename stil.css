@@ -111,3 +111,20 @@ th{font-size:13.5px;color:#6B6258}code{font-size:13.5px;background:#F4F3EF;borde
 .ljud{font-size:13px;gap:4px;padding:8px 4px;border-radius:12px}.ljud .flagga{height:10px}}
 @media(max-width:360px){.ljud{font-size:12px}.ljud .flagga{height:9px}}
 @media(max-width:400px){.ljud{flex-direction:column;gap:3px;padding:7px 2px;font-size:13px}.ljud .flagga{height:11px}}
+.ovkort.bred{max-width:860px}
+.mening-sv{font-size:28px!important}
+.byggsvar{min-height:64px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:2px dashed #0000002a;border-radius:16px;margin:14px 0 12px;background:#FBFAF7}
+.byggsvar.ratt{border:2px solid #58A73E;background:#EAF4E4}.byggsvar.fel{border:2px solid #D9483B;background:#FCE9E6}
+.byggsvar .tomt{color:#9A9188;padding-left:6px}
+.byggpool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px}
+.bricka{border:0;border-radius:12px;background:var(--l);color:var(--d);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--m) 45%,#fff),0 2px 0 color-mix(in srgb,var(--m) 45%,#fff);font:inherit;font-weight:600;font-size:19px;padding:9px 14px;cursor:pointer}
+.bricka:hover:not(:disabled){background:var(--m);color:#fff}.bricka:disabled{cursor:default}
+.byggsvar .bricka{background:#fff}
+.lastext{background:#FBFAF7;border-radius:18px;padding:18px 22px;margin:12px 0 8px;font-size:18px;line-height:1.65}
+.lastext h3{font-size:22px;margin:0 0 6px}.lastext p{margin:0}
+.fragrubrik{font-size:20px;margin:22px 0 4px}
+.textfraga{margin-top:16px}.textfraga .alt{margin-top:8px;grid-template-columns:repeat(2,1fr)}
+@media(max-width:560px){.textfraga .alt{grid-template-columns:1fr}}
+.nivatagg{display:inline-block;font-size:12.5px;font-weight:700;background:var(--l);color:var(--d);border-radius:999px;padding:2px 9px;margin-right:6px;vertical-align:2px}
+.valj{grid-template-columns:1fr}
+.lyssnarad .ljud{flex:0 0 auto;padding:10px 18px}

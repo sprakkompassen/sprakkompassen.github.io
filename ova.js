@@ -43,13 +43,169 @@
       }) },
   ];
 
-  const lista = document.getElementById('ovningar'), yta = document.getElementById('ovning');
+  // ---------- Meningar och texter ----------
+  const T2 = en ? {
+    bygg: 'Build sentences', byggText: 'Put the English words in the right order.',
+    las: 'Reading', lasText: 'Read a short text and answer four questions.',
+    hor: 'Listening', horText: 'Listen to a text and answer four questions.',
+    niva: 'Level', valjNiva: 'Choose a level', valjText: 'Choose a text',
+    nivaNamn: ['', 'Level 1 – short sentences', 'Level 2 – longer sentences', 'Level 3 – challenging sentences'],
+    oversatt: 'Build the sentence in English:', kontrollera: 'Check', angra: 'Start over', mening: 'Sentence',
+    lyssna: '▶ Listen', langsamt: '🐢 Slowly', datorrost: 'Computer voice', visaText: 'Show the text', klar: 'Done!',
+    rattSvar: 'Correct answer:', fragor: 'Questions'
+  } : {
+    bygg: 'Bygg meningar', byggText: 'Sätt de engelska orden i rätt ordning.',
+    las: 'Läsförståelse', lasText: 'Läs en kort text och svara på fyra frågor.',
+    hor: 'Hörförståelse', horText: 'Lyssna på en text och svara på fyra frågor.',
+    niva: 'Nivå', valjNiva: 'Välj nivå', valjText: 'Välj en text',
+    nivaNamn: ['', 'Nivå 1 – korta meningar', 'Nivå 2 – längre meningar', 'Nivå 3 – utmanande meningar'],
+    oversatt: 'Bygg meningen på engelska:', kontrollera: 'Kontrollera', angra: 'Börja om', mening: 'Mening',
+    lyssna: '▶ Lyssna', langsamt: '🐢 Långsamt', datorrost: 'Datorröst', visaText: 'Visa texten', klar: 'Klart!',
+    rattSvar: 'Rätt svar:', fragor: 'Frågor'
+  };
+  const LARARE = window.LARARE || { uk: 'UK', us: 'US' };
+  const flagg = v => `<img class="flagga" src="${upp}flaggor/${v}.svg" alt="">`;
+  // Engelsk talsyntes, brittisk röst i första hand
+  function tala(text, fart) {
+    if (!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const r = speechSynthesis.getVoices();
+    const v = r.find(x => /^en[-_]GB/i.test(x.lang)) || r.find(x => /^en/i.test(x.lang));
+    (text.match(/[^.!?]+[.!?"]*/g) || [text]).forEach(del => {
+      const u = new SpeechSynthesisUtterance(del.trim()); u.lang = v ? v.lang : 'en-GB'; if (v) u.voice = v; u.rate = fart || 0.9;
+      speechSynthesis.speak(u);
+    });
+  }
+  if (window.speechSynthesis) speechSynthesis.getVoices();
+
+  function valj(rubrik, alternativ, vid) {
+    lista.hidden = true;
+    yta.innerHTML = `<div class="ovkort"><p class="ovq">${esc(rubrik)}</p><div class="alt valj">${alternativ.map((a, i) =>
+      `<button data-i="${i}">${a}</button>`).join('')}</div><div class="rad"><button class="knapp ljus" id="tillbaka">← ${L.tillbaka}</button></div></div>`;
+    yta.querySelectorAll('.valj button').forEach(b => b.onclick = () => vid(+b.dataset.i));
+    document.getElementById('tillbaka').onclick = tillbaka;
+    yta.querySelector('.valj button').focus();
+  }
+
+  // Bygg meningar
+  function byggStart() {
+    const nivaer = Object.keys(window.MENINGAR || {});
+    valj(T2.valjNiva, nivaer.map(n => esc(T2.nivaNamn[n] || T2.niva + ' ' + n)), i => byggOmgang(nivaer[i]));
+  }
+  function byggOmgang(niva) {
+    const fr = blanda(window.MENINGAR[niva]).slice(0, 6);
+    let i = 0, poang = 0;
+    const namn = T2.bygg + ' · ' + T2.niva + ' ' + niva;
+    function visa() {
+      const [eng, sv] = fr[i];
+      const ord = eng.split(' ');
+      let pool = blanda(ord.map((o, k) => ({ o, k })));
+      if (pool.every((p, k) => p.k === k) && ord.length > 1) pool.reverse();
+      let svar = [];
+      yta.innerHTML = `<div class="ovkort"><p class="ovnr">${esc(namn)} · ${T2.mening} ${i + 1} ${L.av} ${fr.length}</p>
+        <p class="ovq">${T2.oversatt}</p><p class="stor mening-sv" lang="sv">${esc(sv)}</p>
+        <div class="byggsvar" id="byggsvar" lang="en" aria-label="Ditt svar"></div>
+        <div class="byggpool" id="byggpool" lang="en"></div>
+        <div class="rad"><button class="knapp" id="kontrollera" disabled>${T2.kontrollera}</button><button class="knapp ljus" id="angra">${T2.angra}</button></div>
+        <div class="svar" id="svar"></div></div>`;
+      const svarEl = document.getElementById('byggsvar'), poolEl = document.getElementById('byggpool'), kontr = document.getElementById('kontrollera');
+      function rita() {
+        svarEl.innerHTML = svar.map((p, n) => `<button class="bricka" data-n="${n}">${esc(p.o)}</button>`).join('') || '<span class="tomt">…</span>';
+        poolEl.innerHTML = pool.map((p, n) => `<button class="bricka" data-n="${n}">${esc(p.o)}</button>`).join('');
+        kontr.disabled = pool.length > 0;
+        svarEl.querySelectorAll('.bricka').forEach(b => b.onclick = () => { pool.push(svar.splice(+b.dataset.n, 1)[0]); rita(); });
+        poolEl.querySelectorAll('.bricka').forEach(b => b.onclick = () => { svar.push(pool.splice(+b.dataset.n, 1)[0]); rita(); (poolEl.querySelector('.bricka') || kontr).focus(); });
+      }
+      rita();
+      document.getElementById('angra').onclick = () => { pool = pool.concat(svar); svar = []; rita(); };
+      kontr.onclick = () => {
+        const ratt = svar.map(p => p.o).join(' ') === eng;
+        if (ratt) poang++;
+        svarEl.classList.add(ratt ? 'ratt' : 'fel');
+        svarEl.querySelectorAll('button').forEach(b => b.disabled = true);
+        document.querySelector('.ovkort .rad').hidden = true;
+        document.getElementById('svar').innerHTML = `<p><strong>${ratt ? L.ratt : T2.rattSvar}</strong>${ratt ? '' : ` <span lang="en">${esc(eng)}</span>`}</p>
+          <div class="rad"><button class="knapp ljus" id="lyssnam">${T2.lyssna}</button><button class="knapp" id="nasta">${L.nasta} →</button></div>`;
+        document.getElementById('lyssnam').onclick = () => tala(eng);
+        const n = document.getElementById('nasta'); n.focus();
+        n.onclick = () => { i++; i < fr.length ? visa() : resultat(namn, poang, fr.length, () => byggOmgang(niva)); };
+      };
+    }
+    lista.hidden = true;
+    visa();
+  }
+
+  function resultat(namn, poang, antal, igen) {
+    const s = Math.round(poang / antal * 5);
+    yta.innerHTML = `<div class="ovkort"><p class="ovnr">${esc(namn)}</p><p class="stor" aria-hidden="true">${'★'.repeat(s)}${'☆'.repeat(5 - s)}</p><p>${L.resultat(poang, antal)}</p>
+      <div class="rad"><button class="knapp" id="igen">${L.igen}</button><button class="knapp ljus" id="tillbaka">${L.tillbaka}</button></div></div>`;
+    document.getElementById('igen').onclick = igen;
+    document.getElementById('tillbaka').onclick = tillbaka;
+    document.getElementById('igen').focus();
+  }
+
+  // Läs- och hörförståelse: text + fyra frågor med fyra alternativ (rätt svar står först i datan)
+  function textStart(typ) {
+    const texter = typ === 'las' ? (window.LASTEXTER || []) : (window.HORTEXTER || []);
+    valj(T2.valjText, texter.map(t => `<span class="nivatagg">${T2.niva} ${t.niva}</span> <span lang="en">${esc(t.titel)}</span>`), i => textOvning(typ, texter[i]));
+  }
+  function textOvning(typ, t) {
+    const namn = (typ === 'las' ? T2.las : T2.hor) + ' · ' + t.titel;
+    let poang = 0, besvarade = 0;
+    const lyssna = typ === 'hor' ? `<div class="rad lyssnarad">
+        ${['uk', 'us'].filter(v => t.a && t.a[v]).map(v => `<button class="ljud ${v}" data-src="${upp}${t.a[v]}">${flagg(v)} ${esc(LARARE[v])}</button>`).join('')}
+        ${t.a && (t.a.uk || t.a.us) ? '' : `<button class="knapp" id="tts">${T2.lyssna}</button><button class="knapp ljus" id="tts-l">${T2.langsamt}</button><span class="liten">${flagg('uk')} ${T2.datorrost}</span>`}
+      </div>` : '';
+    const textHtml = `<div class="lastext" lang="en" id="lastext"${typ === 'hor' ? ' hidden' : ''}><h3>${esc(t.titel)}</h3><p>${esc(t.text)}</p></div>`;
+    yta.innerHTML = `<div class="ovkort bred"><p class="ovnr">${esc(namn)} · ${T2.niva} ${t.niva}</p>${lyssna}${textHtml}
+      <h3 class="fragrubrik">${T2.fragor}</h3>
+      ${t.fragor.map(([q, alt], k) => {
+        const blandat = blanda(alt.map((a, n) => ({ a, ratt: n === 0 })));
+        return `<div class="textfraga" data-k="${k}"><p class="ovq" lang="en">${k + 1}. ${esc(q)}</p><div class="alt">${blandat.map(x =>
+          `<button lang="en" data-r="${x.ratt ? 1 : 0}">${esc(x.a)}</button>`).join('')}</div></div>`;
+      }).join('')}
+      <div class="svar" id="svar"></div></div>`;
+    if (typ === 'hor') {
+      const b1 = document.getElementById('tts'), b2 = document.getElementById('tts-l');
+      if (b1) { b1.onclick = () => tala(t.text, 0.9); b2.onclick = () => tala(t.text, 0.65); }
+    }
+    yta.querySelectorAll('.textfraga').forEach(f => f.querySelectorAll('button').forEach(b => b.onclick = () => {
+      f.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.r === '1') x.classList.add('ratt'); });
+      if (b.dataset.r === '1') poang++; else b.classList.add('fel');
+      besvarade++;
+      if (besvarade === t.fragor.length) {
+        const s = Math.round(poang / besvarade * 5);
+        document.getElementById('svar').innerHTML = `<p class="stor" aria-hidden="true">${'★'.repeat(s)}${'☆'.repeat(5 - s)}</p><p><strong>${L.resultat(poang, besvarade)}</strong></p>
+          <div class="rad">${typ === 'hor' ? `<button class="knapp ljus" id="visatext">${T2.visaText}</button>` : ''}<button class="knapp" id="igen">${L.igen}</button><button class="knapp ljus" id="tillbaka">${L.tillbaka}</button></div>`;
+        const vt = document.getElementById('visatext');
+        if (vt) vt.onclick = () => { document.getElementById('lastext').hidden = false; vt.remove(); };
+        document.getElementById('igen').onclick = () => textOvning(typ, t);
+        document.getElementById('tillbaka').onclick = tillbaka;
+        document.getElementById('igen').focus();
+      }
+    }));
+    lista.hidden = true;
+    (yta.querySelector('.lyssnarad button') || yta.querySelector('.textfraga button')).focus();
+  }
+
+  const TEXTOVN = [
+    { id: 'bygg', namn: T2.bygg, text: T2.byggText, ok: () => !!window.MENINGAR, starta: byggStart },
+    { id: 'las', namn: T2.las, text: T2.lasText, ok: () => (window.LASTEXTER || []).length > 0, starta: () => textStart('las') },
+    { id: 'hortext', namn: T2.hor, text: T2.horText, ok: () => (window.HORTEXTER || []).length > 0, starta: () => textStart('hor') },
+  ];
+
+  const lista = document.getElementById('ovlistor'), yta = document.getElementById('ovning');
   if (!lista) return;
-  lista.innerHTML = OVNINGAR.map(o => `<li><button data-id="${o.id}"${o.ok() ? '' : ' disabled'}><b>${esc(o.namn)}</b><span>${esc(o.ok() ? o.text : L.behover)}</span></button></li>`).join('');
+  const kort = o => `<li><button data-id="${o.id}"${o.ok() ? '' : ' disabled'}><b>${esc(o.namn)}</b><span>${esc(o.ok() ? o.text : L.behover)}</span></button></li>`;
+  document.getElementById('ovningar').innerHTML = OVNINGAR.map(kort).join('');
+  document.getElementById('ovningar2').innerHTML = TEXTOVN.map(kort).join('');
   lista.addEventListener('click', ev => {
     const b = ev.target.closest('button[data-id]');
-    if (b && !b.disabled) starta(OVNINGAR.find(o => o.id === b.dataset.id));
+    if (!b || b.disabled) return;
+    const o = OVNINGAR.find(x => x.id === b.dataset.id);
+    if (o) starta(o); else TEXTOVN.find(x => x.id === b.dataset.id).starta();
   });
+  function tillbaka() { if (window.speechSynthesis) speechSynthesis.cancel(); yta.innerHTML = ''; lista.hidden = false; lista.querySelector('button').focus(); }
 
   function starta(ov) {
     const fr = ov.fragor();
@@ -85,7 +241,7 @@
       yta.innerHTML = `<div class="ovkort"><p class="ovnr">${esc(ov.namn)}</p><p class="stor" aria-hidden="true">${stj}</p><p>${L.resultat(poang, fr.length)}</p>
         <div class="rad"><button class="knapp" id="igen">${L.igen}</button><button class="knapp ljus" id="tillbaka">${L.tillbaka}</button></div></div>`;
       document.getElementById('igen').onclick = () => starta(ov);
-      document.getElementById('tillbaka').onclick = () => { yta.innerHTML = ''; lista.hidden = false; lista.querySelector('button').focus(); };
+      document.getElementById('tillbaka').onclick = tillbaka;
       document.getElementById('igen').focus();
     }
     visa();

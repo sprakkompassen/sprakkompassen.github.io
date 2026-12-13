@@ -3,6 +3,7 @@
 # Svenska sidor i roten, engelska i en/. Alla länkar är relativa, så sajten fungerar på vilken adress som helst.
 import os, re, json, html, hashlib, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from grammatik import TIDER
 from innehall import ORD, TYPER, FRASER, LARARE, MENINGAR, LASTEXTER, HORTEXTER
 
 ROT = os.environ.get('SK_UT', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -25,6 +26,8 @@ T = dict(
     ovningar=('Övningar', 'Exercises'),
     minrost=('Min röst', 'My voice'),
     larare=('För lärare', 'For teachers'),
+    grammatik=('Grammatik', 'Grammar'),
+    gram_text=('Verbtiderna förklarade, med tidslinje, exempel och övning.', 'The verb tenses explained, with timeline, examples and practice.'),
     byt=('English', 'Svenska'),
     bytlang=('Read this page in English', 'Läs sidan på svenska'),
     fot=('Språkkompassen · Allt du skriver stannar i din egen webbläsare. Ingen inloggning, inget skickas någonstans.',
@@ -86,7 +89,7 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=()):
     upp = '../' if l else ''
     m, d, lj = FARG[farg] if farg else ('#9AA3AE', '#1E2B3A', '#F4F3EF')
     andra = ('en/' if not l else '../') + fil
-    meny = [('ordbank.html', 'ordbank', 'bla'), ('ovningar.html', 'ovningar', 'bla'), ('min-rost.html', 'minrost', 'terra'), ('larare.html', 'larare', 'gul')]
+    meny = [('ordbank.html', 'ordbank', 'bla'), ('ovningar.html', 'ovningar', 'bla'), ('grammatik.html', 'grammatik', 'lila'), ('min-rost.html', 'minrost', 'terra'), ('larare.html', 'larare', 'gul')]
     nav = ''.join(f'<a href="{f}"{" class=on aria-current=page" if aktiv == f else ""}><i style="background:{FARG[c][0]}"></i>{e(t(k, l))}</a>'
                   for f, k, c in meny)
     innehall = flaggor(innehall, upp)
@@ -174,6 +177,7 @@ def bygg(l):
              f'<section class="del"><h2><span class="flaggpar" aria-hidden="true">🇬🇧 🇺🇸</span> {t("engelska", l)}</h2><p class="ingress">{t("eng_text", l)}</p><ul class="delar">'
              + ruta('ordbank.html', 'ordbank', 'ordbank_text', 'bla', f'{len(ORD)} {t("ord_n", l)}')
              + ruta('ovningar.html', 'ovningar', 'ova_text', 'mint', '7 ' + ('övningar' if not l else 'exercises'))
+             + ruta('grammatik.html', 'grammatik', 'gram_text', 'lila', f'{len(TIDER)} ' + ('verbtider' if not l else 'tenses'))
              + f'</ul></section><section class="del"><h2><span aria-hidden="true">🇸🇪</span> {t("svenska", l)}</h2><p class="ingress">{t("sv_text", l)}</p><ul class="delar">'
              + ruta('min-rost.html', 'minrost', 'rost_text', 'terra', t('klar', l))
              + ruta(None, 'kansla', 'kansla_text', 'gul', t('kommer', l))
@@ -261,12 +265,64 @@ def bygg(l):
 <div class="tabell"><table><thead><tr><th>Word</th><th>🇬🇧 {LARARE['uk']} (British)</th><th>🇺🇸 {LARARE['us']} (American)</th></tr></thead><tbody>{rader}</tbody></table></div>{texttabell}'''
     skriv('larare.html', sida('larare.html', t('larare', l), la, l, 'gul', 'larare.html'))
 
+def tidslinje(typ, l):
+    """Enkel tidslinje som SVG: förr – nu – framtid, med markering för när verbtiden används."""
+    m = 'var(--m)'; d = 'var(--d)'
+    fig = {
+        'vana': ''.join(f'<circle cx="{x}" cy="50" r="7" fill="{m}"/>' for x in range(60, 500, 55)),
+        'nu': f'<rect x="235" y="40" width="90" height="20" rx="10" fill="{m}"/>',
+        'forr': f'<circle cx="140" cy="50" r="11" fill="{m}"/>',
+        'forr-pagar': f'<rect x="80" y="40" width="140" height="20" rx="10" fill="{m}" opacity=".55"/><path d="M150,30 l8,20 l-8,20" stroke="{d}" stroke-width="4" fill="none"/><circle cx="158" cy="50" r="7" fill="{d}"/>',
+        'forr-till-nu': f'<circle cx="110" cy="50" r="9" fill="{m}"/><path d="M110,50 Q195,8 278,46" stroke="{m}" stroke-width="6" fill="none"/><path d="M266,34 l14,13 l-18,4" fill="{m}"/>',
+        'framtid': f'<circle cx="430" cy="50" r="11" fill="{m}"/>',
+    }[typ]
+    lab = (('förr', 'nu', 'framtid'), ('past', 'now', 'future'))[l]
+    return (f'<svg class="tidslinje" viewBox="0 0 560 92" role="img" aria-label="{"Tidslinje" if not l else "Timeline"}">'
+            '<line x1="16" y1="50" x2="540" y2="50" stroke="#2F2B26" stroke-width="3"/><path d="M540,42 l14,8 l-14,8z" fill="#2F2B26"/>'
+            '<line x1="280" y1="32" x2="280" y2="68" stroke="#2F2B26" stroke-width="3" stroke-dasharray="4 3"/>'
+            f'{fig}<text x="80" y="88" text-anchor="middle">{lab[0]}</text><text x="280" y="88" text-anchor="middle" font-weight="700">{lab[1]}</text>'
+            f'<text x="480" y="88" text-anchor="middle">{lab[2]}</text></svg>')
+
+def bygg_grammatik(l):
+    ut = os.path.join(ROT, 'en') if l else ROT
+    def skriv(fil, txt): open(os.path.join(ut, fil), 'w', encoding='utf-8').write(txt)
+    sti = f'<p class="sti"><a href="index.html">{t("start", l)}</a></p>'
+    ingress = ('Engelskans viktigaste verbtider för åk 7–9. Varje sida visar när tiden används, hur den bildas, signalord, exempel och en kort övning.',
+               'The most important English tenses for years 7–9. Each page shows when the tense is used, how it is formed, signal words, examples and a short exercise.')[l]
+    rutor = ''.join(f'<li><a href="grammatik-{x["id"]}.html" style="--m:{FARG[x["farg"]][0]};--d:{FARG[x["farg"]][1]};--l:{FARG[x["farg"]][2]}">'
+                    f'<b lang="en">{e(x["namn"])}</b><span>{e(x["sv"][l])}</span>{tidslinje(x["tidslinje"], l)}</a></li>' for x in TIDER)
+    skriv('grammatik.html', sida('grammatik.html', t('grammatik', l),
+          sti + f'<h1>{t("grammatik", l)}</h1><p class="ingress">{ingress}</p><h2>{"Verbtider" if not l else "Verb tenses"}</h2><ul class="rutor gram">{rutor}</ul>',
+          l, 'lila', 'grammatik.html'))
+    H = (('När använder man den?', 'Så bildas den', 'Tänk på', 'Signalord', 'Exempel', 'Öva', 'Kontrollera', 'Du fick {r} av {n} rätt.', 'Gör om', 'Rätt!', 'Fel – rätt svar:'),
+         ('When do you use it?', 'How to form it', 'Remember', 'Signal words', 'Examples', 'Practise', 'Check', 'You got {r} of {n} right.', 'Try again', 'Correct!', 'Wrong – correct answer:'))[l]
+    for i, x in enumerate(TIDER):
+        fore = TIDER[i - 1] if i else None
+        nasta = TIDER[i + 1] if i + 1 < len(TIDER) else None
+        tab = ''.join(f'<tr><th>{e(tecken)}</th><td lang="en">{e(a)}</td><td lang="en">{e(b)}</td></tr>' for tecken, a, b in x['tabell'])
+        ov = json.dumps([[q, alt] for q, alt in x['ovning']], ensure_ascii=False)
+        innehall = (f'<p class="sti"><a href="index.html">{t("start", l)}</a> › <a href="grammatik.html">{t("grammatik", l)}</a></p>'
+            f'<h1 lang="en">{e(x["namn"])}</h1><p class="ingress">{e(x["sv"][l])}</p>'
+            f'<div class="gramgrid"><section class="gramkort"><h2>{H[0]}</h2>{tidslinje(x["tidslinje"], l)}<ul>'
+            + ''.join(f'<li>{e(n[l])}</li>' for n in x['nar']) + '</ul></section>'
+            f'<section class="gramkort"><h2>{H[1]}</h2><p>{e(x["bildning"][l])}</p><div class="tabell"><table class="bojning"><tbody>{tab}</tbody></table></div></section>'
+            f'<section class="gramkort"><h2>{H[2]}</h2><ul class="tips">' + ''.join(f'<li>{e(tp[l])}</li>' for tp in x['tips']) + '</ul>'
+            f'<h2>{H[3]}</h2><p class="signal" lang="en">' + ''.join(f'<span>{e(sg)}</span>' for sg in x['signal']) + '</p></section>'
+            f'<section class="gramkort"><h2>{H[4]}</h2><ul class="exempel">' + ''.join(
+                f'<li><button class="lyssna-en" data-text="{e(en_)}" aria-label="{t("lyssna", l)}">▶</button><span><b lang="en">{e(en_)}</b><small lang="sv">{e(sv_)}</small></span></li>' for en_, sv_ in x['exempel']) + '</ul></section></div>'
+            f'<section class="ovkort bred gramova"><h2>{H[5]}</h2><div id="gramova" data-ov="{e(ov)}" data-h="{e(json.dumps(H[6:], ensure_ascii=False))}"></div></section>'
+            '<nav class="bladdra" aria-label="Fler verbtider">'
+            + (f'<a href="grammatik-{fore["id"]}.html">← <span lang="en">{e(fore["namn"])}</span></a>' if fore else '<span></span>')
+            + (f'<a href="grammatik-{nasta["id"]}.html"><span lang="en">{e(nasta["namn"])}</span> →</a>' if nasta else '') + '</nav>')
+        skriv(f'grammatik-{x["id"]}.html', sida(f'grammatik-{x["id"]}.html', x['namn'], innehall, l, x['farg'], 'grammatik.html', ('grammatik.js',)))
+
 def main():
     os.makedirs(LJUD, exist_ok=True)
     data_js()
     bygg(0); bygg(1)
+    bygg_grammatik(0); bygg_grammatik(1)
     n = sum(1 for o in ORD for v in ('us', 'uk') if ljudfil(o['id'], v))
-    print(f'Byggt: {len(ORD)} ord, {n} inspelningar, {len(FRASER)} snabbfraser, {len(FILER)} sidor x 2 språk.')
+    print(f'Byggt: {len(ORD)} ord, {len(TIDER)} verbtider, {n} inspelningar, {len(FRASER)} snabbfraser, {len(FILER)} sidor x 2 språk.')
 
 if __name__ == '__main__':
     main()

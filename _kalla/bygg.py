@@ -37,11 +37,13 @@ T = dict(
     bytlang=('Read this page in English', 'Läs sidan på svenska'),
     fot=('Språkkompassen · Allt du skriver stannar i din egen webbläsare. Ingen inloggning, inget skickas någonstans.',
          'Språkkompassen · Everything you write stays in your own browser. No login, nothing is sent anywhere.'),
-    hjalte=('Välkommen till Språkkompassen', 'Welcome to Språkkompassen'),
-    hjalte_p=('Lyssna på engelska ord med både brittiskt och amerikanskt uttal, inspelade av våra lärare. '
-              'Och använd svenskan på dina egna villkor, till exempel genom att skriva och låta datorn läsa upp.',
-              'Listen to English words in both British and American pronunciation, recorded by our teachers. '
-              'And use Swedish on your own terms, for example by writing and letting the computer read aloud.'),
+    hjalte=('Språkkompassen', 'Språkkompassen'),
+    hjalte_p=('Här tränar du både engelska och svenska. I den engelska delen övar du ord, uttal, grammatik och vardagsfraser, '
+              'och lyssnar på brittiskt och amerikanskt uttal inspelat av våra lärare. I den svenska delen finns verktyg för att '
+              'skriva, få text uppläst och uttrycka dig i din egen takt. Instruktionerna finns på svenska och engelska – byt språk med knappen högst upp.',
+              'Here you practise both English and Swedish. In the English part you practise words, pronunciation, grammar and everyday phrases, '
+              'and listen to British and American pronunciation recorded by our teachers. In the Swedish part there are tools for writing, '
+              'having text read aloud and expressing yourself at your own pace. The instructions are in Swedish and English – switch language with the button at the top.'),
     eng_text=('Ett ord, två knappar: 🇬🇧 brittiskt och 🇺🇸 amerikanskt uttal.', 'One word, two buttons: 🇬🇧 British and 🇺🇸 American pronunciation.'),
     sv_text=('Verktyg för att uttrycka dig i skrift, i din egen takt.', 'Tools to express yourself in writing, at your own pace.'),
     ordbank_text=('Ord med brittiskt och amerikanskt uttal.', 'Words with British and American pronunciation.'),
@@ -194,7 +196,7 @@ def bygg(l):
         tag = f'<a href="{href}"' if href else '<div class="snart"'
         slut = '</a>' if href else '</div>'
         return f'<li>{tag} style="--m:{m};--d:{dk};--l:{lj}"><b>{t(k, l)}</b><span>{t(tk, l)}</span><em>{em}</em>{slut}</li>'
-    start = (f'<section class="hjalte"><h1>{t("hjalte", l)}</h1><p>{t("hjalte_p", l)}</p></section>'
+    start = (f'<section class="hjalte"><h1 class="dold">{t("hjalte", l)}</h1><p>{t("hjalte_p", l)}</p></section>'
              f'<section class="del"><h2><span class="flaggpar" aria-hidden="true">🇬🇧 🇺🇸</span> {t("engelska", l)}</h2><p class="ingress">{t("eng_text", l)}</p><ul class="delar">'
              + ruta('ordbank.html', 'ordbank', 'ordbank_text', 'bla', f'{len(ORD)} {t("ord_n", l)}')
              + ruta('ovningar.html', 'ovningar', 'ova_text', 'mint', '11 ' + ('övningar' if not l else 'exercises'))

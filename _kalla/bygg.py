@@ -5,6 +5,7 @@ import os, re, json, html, hashlib, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from grammatik import TIDER
 from vardag import LEKTIONER
+from svenska import FORHANDS, KANSLA, SKRIV, INSPEL
 import math
 from innehall import ORD, TYPER, FRASER, LARARE, MENINGAR, LASTEXTER, HORTEXTER
 
@@ -53,6 +54,7 @@ T = dict(
     inspel=('Min inspelning', 'My recording'),
     inspel_text=('Helt valfritt och privat: spela in och lyssna själv.', 'Completely optional and private: record and listen yourself.'),
     kommer=('Kommer snart', 'Coming soon'),
+    forhands=('Förhandsvisning', 'Preview'),
     ord_n=('ord', 'words'),
     klar=('Klar att använda', 'Ready to use'),
     # Ordbanken
@@ -185,9 +187,9 @@ def bygg(l):
              + ruta('grammatik.html', 'grammatik', 'gram_text', 'lila', f'{len(TIDER)} ' + ('verbtider' if not l else 'tenses'))
              + f'</ul></section><section class="del"><h2><span aria-hidden="true">🇸🇪</span> {t("svenska", l)}</h2><p class="ingress">{t("sv_text", l)}</p><ul class="delar">'
              + ruta('min-rost.html', 'minrost', 'rost_text', 'terra', t('klar', l))
-             + ruta(None, 'kansla', 'kansla_text', 'gul', t('kommer', l))
-             + ruta(None, 'skriv', 'skriv_text', 'gron', t('kommer', l))
-             + ruta(None, 'inspel', 'inspel_text', 'lila', t('kommer', l))
+             + ruta('dagens-kansla.html', 'kansla', 'kansla_text', 'gul', t('forhands', l))
+             + ruta('skrivstudio.html', 'skriv', 'skriv_text', 'gron', t('forhands', l))
+             + ruta('min-inspelning.html', 'inspel', 'inspel_text', 'lila', t('forhands', l))
              + '</ul></section>')
     skriv('index.html', sida('index.html', t('start', l), start, l, aktiv='index.html'))
 
@@ -393,12 +395,52 @@ def bygg_vardag(l):
             + (f'<a href="vardag-{nasta["id"]}.html">{e(nasta["namn"][l])} →</a>' if nasta else '') + '</nav>')
         skriv(f'vardag-{x["id"]}.html', sida(f'vardag-{x["id"]}.html', x['namn'][l], innehall, l, x['farg'], 'vardag.html', ('vardag.js',)))
 
+def bygg_svenska(l):
+    ut = os.path.join(ROT, 'en') if l else ROT
+    def skriv(fil, txt): open(os.path.join(ut, fil), 'w', encoding='utf-8').write(txt)
+    sti = f'<p class="sti"><a href="index.html">{t("start", l)}</a></p>'
+    def topp(d, namnnyckel):
+        return (sti + f'<p class="forhands">🛠️ {FORHANDS[l]}</p><h1>{t(namnnyckel, l)}</h1><p class="ingress">{e(d["om"][l])}</p>'
+                f'<details class="lararinfo"><summary>{"För lärare: tänk på" if not l else "For teachers: keep in mind"}</summary><ul>'
+                + ''.join(f'<li>{e(x[l])}</li>' for x in d['tips']) + '</ul></details>')
+    # Dagens känsla
+    k = KANSLA
+    knappar = ''.join(f'<li><button class="kansla" data-emoji="{em}" data-namn="{e(n)}" style="--m:{FARG[f][0]};--d:{FARG[f][1]};--l:{FARG[f][2]}">'
+                      f'<span class="kemo" aria-hidden="true">{em}</span><b lang="sv">{e(n)}</b></button></li>' for em, n, f in k['kanslor'])
+    behov = ''.join(f'<li><button class="behov" lang="sv">{e(b)}</button></li>' for b in k['behov'])
+    innehall = (topp(k, 'kansla') + f'<section class="ovkort bred"><h2 lang="sv">Hur känns det idag?</h2><ul class="kanslor">{knappar}</ul>'
+                f'<h2 lang="sv">Vad behöver du? <small>(valfritt)</small></h2><ul class="fraser behovlista">{behov}</ul>'
+                f'<label class="dold" for="kanslatext">Skriv något</label><textarea id="kanslatext" rows="2" lang="sv" placeholder="Vill du skriva något? (valfritt)"></textarea>'
+                f'<div class="rad"><button class="knapp stor-knapp" id="visakansla" disabled>{"⛶ Visa för läraren" if not l else "⛶ Show the teacher"}</button>'
+                f'<button class="knapp ljus" id="rensakansla">{"Börja om" if not l else "Start over"}</button></div></section>'
+                f'<div id="storvy" class="storvy" hidden role="dialog" aria-modal="true"><p class="kemo-stor" id="storemoji"></p><p id="stortext" lang="sv"></p><button class="knapp" id="stang">{"Stäng" if not l else "Close"}</button></div>')
+    skriv('dagens-kansla.html', sida('dagens-kansla.html', t('kansla', l), innehall, l, k['farg'], None, ('svenska.js',)))
+    # Skrivstudio
+    d = SKRIV
+    rutor = ''.join(f'<li><button class="uppgiftval" data-id="{u["id"]}"><span class="lekemo" aria-hidden="true">{u["emoji"]}</span><b lang="sv">{e(u["namn"])}</b>'
+                    f'<span lang="sv">{e(u["text"])}</span><em class="stjarna" data-id="{u["id"]}"></em></button></li>' for u in d['uppgifter'])
+    innehall = (topp(d, 'skriv') + f'<p class="stjarnor" id="stjarnor" aria-live="polite"></p><ul class="ovningar" id="uppgifter">{rutor}</ul>'
+                f'<div id="uppgift" data-uppgifter="{e(json.dumps(d["uppgifter"], ensure_ascii=False))}" data-en="{1 if l else 0}"></div>')
+    skriv('skrivstudio.html', sida('skrivstudio.html', t('skriv', l), innehall, l, d['farg'], None, ('svenska.js',)))
+    # Min inspelning
+    d = INSPEL
+    forslag = ''.join(f'<li lang="sv">{e(f)}</li>' for f in d['forslag'])
+    L2 = (('● Spela in', '■ Stoppa', 'Ta bort', 'Idéer om du vill', 'Inspelningen finns bara här på sidan och försvinner när du stänger den.', 'Den här webbläsaren kan inte spela in. Prova Chrome eller Safari.', 'Mikrofonen är inte tillåten. Du kan tillåta den i webbläsarens inställningar.', 'Spelar in …'),
+          ('● Record', '■ Stop', 'Delete', 'Ideas if you want', 'The recording only exists on this page and disappears when you close it.', 'This browser cannot record. Try Chrome or Safari.', 'The microphone is not allowed. You can allow it in the browser settings.', 'Recording …'))[l]
+    innehall = (topp(d, 'inspel') + f'<section class="ovkort bred inspelning" data-t="{e(json.dumps(L2, ensure_ascii=False))}">'
+                f'<div class="rad"><button class="knapp stor-knapp" id="spelain">{L2[0]}</button><button class="knapp ljus" id="stoppain" hidden>{L2[1]}</button>'
+                f'<span id="inspelstatus" class="liten" aria-live="polite"></span></div>'
+                f'<div id="inspelningar"></div><p class="liten">🔒 {L2[4]}</p></section>'
+                f'<section class="gramkort"><h2>{L2[3]}</h2><ul>{forslag}</ul></section>')
+    skriv('min-inspelning.html', sida('min-inspelning.html', t('inspel', l), innehall, l, d['farg'], None, ('svenska.js',)))
+
 def main():
     os.makedirs(LJUD, exist_ok=True)
     data_js()
     bygg(0); bygg(1)
     bygg_grammatik(0); bygg_grammatik(1)
     bygg_vardag(0); bygg_vardag(1)
+    bygg_svenska(0); bygg_svenska(1)
     n = sum(1 for o in ORD for v in ('us', 'uk') if ljudfil(o['id'], v))
     print(f'Byggt: {len(ORD)} ord, {len(TIDER)} verbtider, {len(LEKTIONER)} lektioner, {n} inspelningar, {len(FRASER)} snabbfraser, {len(FILER)} sidor x 2 språk.')
 

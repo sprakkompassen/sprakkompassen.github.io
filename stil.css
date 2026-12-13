@@ -163,3 +163,29 @@ th{font-size:13.5px;color:#6B6258}code{font-size:13.5px;background:#F4F3EF;borde
 .emojibild{font-size:64px!important;margin:4px 0}
 #vardagova .alt{grid-template-columns:repeat(2,1fr)}
 @media(max-width:560px){#vardagova .alt{grid-template-columns:1fr}.replik.t1{margin-left:14px}}
+/* Svenska: förhandsvisning, Dagens känsla, Skrivstudio, Min inspelning */
+.forhands{display:inline-block;background:#FFF4D6;border:2px dashed #E0B341;color:#6B5310;border-radius:14px;padding:8px 14px;font-size:15px;margin:0 0 12px}
+.lararinfo{background:#fff;border-radius:18px;padding:12px 18px;margin:0 0 20px;box-shadow:inset 0 0 0 2px #0000000d}
+.lararinfo summary{cursor:pointer;font-weight:600}.lararinfo ul{margin:10px 0 4px;padding-left:20px}.lararinfo li{margin-bottom:4px}
+.kanslor{list-style:none;padding:0;margin:0 0 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.kansla{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px;border:0;border-radius:22px;background:var(--l);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--m) 40%,#fff);font:inherit;color:var(--d);cursor:pointer;transition:transform .15s}
+.kansla:hover{transform:translateY(-3px)}.kansla b{font-size:17px;text-align:center}
+.kemo{font-size:52px;line-height:1.1}
+.kansla.vald{box-shadow:inset 0 0 0 4px var(--m),0 4px 14px #0000001f;transform:scale(1.04)}
+.storvy .kemo-stor{font-size:clamp(90px,20vw,220px);line-height:1}
+.behov.vald{background:var(--m);color:#fff}
+.behovlista{margin-bottom:20px}
+#kanslatext,.skrivkort textarea{width:100%;border:2px solid #0000001a;border-radius:18px;padding:14px 16px;font:inherit;font-size:20px;line-height:1.45;resize:vertical;background:#FBFAF7;margin:6px 0 12px}
+#kanslatext:focus,.skrivkort textarea:focus{outline:none;border-color:var(--m)}
+#visakansla:disabled{opacity:.5;cursor:not-allowed}
+.stjarnor{font-weight:600;font-size:18px;min-height:1em}
+.ovningar .stjarna{font-style:normal;font-size:20px;align-self:flex-end;min-height:1em}
+.skrivkort h2{margin:16px 0 6px;font-size:28px}.uppgifttext{font-size:19px;margin:0 0 12px}
+.citat{margin:0 0 16px;padding:14px 18px;border-left:5px solid var(--m);background:var(--l);border-radius:0 16px 16px 0;font-size:18px;line-height:1.5}
+.bildemoji{font-size:56px;letter-spacing:8px;margin:0 0 12px;background:linear-gradient(#CFE8F7,#FBE7B6);border-radius:18px;padding:18px;text-align:center}
+.stod h3{font-size:16px;margin:10px 0 6px;color:#5A5047;font-family:Inter,system-ui,sans-serif}
+.stod .fras{font-size:16px;padding:8px 14px}
+.skrivsvar{font-size:22px;font-weight:600;color:var(--d);min-height:1em}
+.inspelad{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--l);border-radius:16px;padding:10px 14px;margin:12px 0}
+.inspelad audio{flex:1;min-width:200px}
+@media(max-width:560px){.kanslor{grid-template-columns:repeat(3,1fr);gap:8px}.kemo{font-size:40px}.kansla b{font-size:14px}.kansla{padding:12px 4px}.skrivkort h2{font-size:23px}}

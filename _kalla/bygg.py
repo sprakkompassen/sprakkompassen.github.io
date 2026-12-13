@@ -13,9 +13,19 @@ ROT = os.environ.get('SK_UT', os.path.dirname(os.path.dirname(os.path.abspath(__
 LJUD = os.path.join(ROT, 'ljud')
 e = html.escape
 
-FARG = dict(bla=('#1A86B0', '#0F5F82', '#E3F1F7'), terra=('#E07A5F', '#9A4630', '#FBEAE4'), gul=('#E9B949', '#7A5A12', '#FBF1DA'),
-            gron=('#58A73E', '#2E6E28', '#EAF4E4'), lila=('#8A4A78', '#5E2E54', '#F5ECF2'), mint=('#63A9A6', '#2F6B69', '#E6F6F3'),
-            rod=('#D9483B', '#8C2219', '#FCE9E6'))
+# Organisk färgskala (Nikola 2026-12-13): huvudton, mörk textton (kontrast ≥ 6:1 mot ljus), ljus bakgrund
+FARG = dict(bla=('#7698BD', '#3A5D83', '#E8F2FA'),        # himmelsblå
+            mint=('#7EADB5', '#3A636B', '#E6F6F4'),       # turkos
+            gron=('#808D73', '#555E4B', '#EAF4EA'),       # sagegrön
+            lila=('#A59EC0', '#594F80', '#EFEAF9'),       # lavendel
+            terra=('#C98A74', '#894730', '#FDEBE7'),      # terrakotta
+            gul=('#D6AA63', '#7B561B', '#FFF6E3'),        # sandgul
+            rod=('#CD9AA3', '#8D414E', '#FCEEF1'),        # puderrosa
+            beige=('#C3AE99', '#6D553D', '#F7EFE4'),      # varm beige
+            aprikos=('#E0A195', '#9C3927', '#FFECE4'),    # aprikos
+            mintgron=('#B1C2B8', '#4A6254', '#EDF7F0'),   # mintgrön
+            ljuslila=('#C5BBC4', '#655463', '#F3EEF5'),   # ljus lila
+            karamell=('#D0C0AE', '#6C553B', '#F9EFE3'))   # karamell
 
 # Texter: (svenska, engelska)
 T = dict(
@@ -99,9 +109,9 @@ FILER = ['index.html', 'ordbank.html', 'ovningar.html', 'min-rost.html', 'larare
 def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=()):
     """l = 0 svenska (roten), 1 engelska (en/)."""
     upp = '../' if l else ''
-    m, d, lj = FARG[farg] if farg else ('#9AA3AE', '#1E2B3A', '#F4F3EF')
+    m, d, lj = FARG[farg] if farg else ('#C3AE99', '#6D553D', '#F7F2EA')
     andra = ('en/' if not l else '../') + fil
-    meny = [('ordbank.html', 'ordbank', 'bla'), ('ovningar.html', 'ovningar', 'bla'), ('vardag.html', 'vardag', 'gron'), ('grammatik.html', 'grammatik', 'lila'), ('min-rost.html', 'minrost', 'terra'), ('larare.html', 'larare', 'gul')]
+    meny = [('ordbank.html', 'ordbank', 'bla'), ('ovningar.html', 'ovningar', 'mint'), ('vardag.html', 'vardag', 'gron'), ('grammatik.html', 'grammatik', 'lila'), ('min-rost.html', 'minrost', 'terra'), ('larare.html', 'larare', 'beige')]
     nav = ''.join(f'<a href="{f}"{" class=on aria-current=page" if aktiv == f else ""}><i style="background:{FARG[c][0]}"></i>{e(t(k, l))}</a>'
                   for f, k, c in meny)
     innehall = flaggor(innehall, upp)
@@ -114,12 +124,12 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=()):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="{upp}bilder/favicon-32.png"><link rel="apple-touch-icon" href="{upp}bilder/ikon-180.png">
-<link rel="manifest" href="{upp}manifest.webmanifest"><meta name="theme-color" content="#1F4E5A">
+<link rel="manifest" href="{upp}manifest.webmanifest"><meta name="theme-color" content="#587785">
 <meta name="apple-mobile-web-app-title" content="Språkkompassen"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="{upp}stil.css?v={version('stil.css')}">
 <style>:root{{--m:{m};--d:{d};--l:{lj}}}</style></head><body data-lang="{'en' if l else 'sv'}" data-upp="{upp}">
 <a class="hoppa" href="#innehall">{t('hoppa', l)}</a>
-<div class="rand" aria-hidden="true"><i style="background:#1A86B0"></i><i style="background:#D9483B"></i><i style="background:#E9B949"></i><i style="background:#E07A5F"></i><i style="background:#58A73E"></i></div>
+<div class="rand" aria-hidden="true"><i style="background:#7698BD"></i><i style="background:#7EADB5"></i><i style="background:#808D73"></i><i style="background:#A59EC0"></i><i style="background:#C98A74"></i><i style="background:#D6AA63"></i><i style="background:#CD9AA3"></i></div>
 <header><div class="wrap topp"><a class="logo" href="index.html"><img class="lm" src="{upp}bilder/kompass-liten.png" alt=""><span>{t('namn', l)}<small>{t('under', l)}</small></span></a>
 <a class="sprak" href="{andra}" hreflang="{'sv' if l else 'en'}" lang="{'sv' if l else 'en'}" aria-label="{t('bytlang', l)}"><img class="flagga" src="{upp}flaggor/{'se' if l else 'uk'}.svg" alt=""> {t('byt', l)}</a></div>
 <nav class="wrap" aria-label="Meny"><a href="index.html"{" class=on aria-current=page" if aktiv == 'index.html' else ""}><i style="background:#2F2B26"></i>{t('start', l)}</a>{nav}</nav></header>
@@ -205,8 +215,8 @@ def bygg(l):
              + f'</ul></section><section class="del"><h2><span aria-hidden="true">🇸🇪</span> {t("svenska", l)}</h2><p class="ingress">{t("sv_text", l)}</p><ul class="delar">'
              + ruta('min-rost.html', 'minrost', 'rost_text', 'terra', t('klar', l))
              + ruta('dagens-kansla.html', 'kansla', 'kansla_text', 'gul', t('forhands', l))
-             + ruta('skrivstudio.html', 'skriv', 'skriv_text', 'gron', t('forhands', l))
-             + ruta('min-inspelning.html', 'inspel', 'inspel_text', 'lila', t('forhands', l))
+             + ruta('skrivstudio.html', 'skriv', 'skriv_text', 'mintgron', t('forhands', l))
+             + ruta('min-inspelning.html', 'inspel', 'inspel_text', 'ljuslila', t('forhands', l))
              + '</ul></section>')
     skriv('index.html', sida('index.html', t('start', l), start, l, aktiv='index.html'))
 

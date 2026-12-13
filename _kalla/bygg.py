@@ -3,7 +3,7 @@
 # Svenska sidor i roten, engelska i en/. Alla länkar är relativa, så sajten fungerar på vilken adress som helst.
 import os, re, json, html, hashlib, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from innehall import ORD, TYPER, FRASER, LARARE
+from innehall import ORD, TYPER, FRASER, LARARE, MENINGAR, LASTEXTER, HORTEXTER
 
 ROT = os.environ.get('SK_UT', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LJUD = os.path.join(ROT, 'ljud')
@@ -37,7 +37,7 @@ T = dict(
     eng_text=('Ett ord, två knappar: 🇬🇧 brittiskt och 🇺🇸 amerikanskt uttal.', 'One word, two buttons: 🇬🇧 British and 🇺🇸 American pronunciation.'),
     sv_text=('Verktyg för att uttrycka dig i skrift, i din egen takt.', 'Tools to express yourself in writing, at your own pace.'),
     ordbank_text=('Ord med brittiskt och amerikanskt uttal.', 'Words with British and American pronunciation.'),
-    ova_text=('Träna orden: bild, översättning, UK eller US och hörövning.', 'Practise the words: pictures, translation, UK or US and listening.'),
+    ova_text=('Träna ord, bygg meningar och öva läs- och hörförståelse.', 'Practise words, build sentences, reading and listening.'),
     rost_text=('Skriv, så läser datorn upp. Spara egna snabbfraser.', 'Write and the computer reads aloud. Save your own quick phrases.'),
     kansla=('Dagens känsla', 'Feeling of the day'),
     kansla_text=('En lugn incheckning utan ord.', 'A calm check-in without words.'),
@@ -57,7 +57,7 @@ T = dict(
     saknas=('Inspelning kommer', 'Recording coming'),
     lyssna=('Lyssna', 'Listen'),
     # Övningar
-    ov_ingress=('Välj en övning. Varje omgång har 10 frågor.', 'Choose an exercise. Each round has 10 questions.'),
+    ov_ingress=('Välj en övning. Alla svar har fyra alternativ eller ord att sätta i ordning.', 'Choose an exercise. Pick one of four answers, or put the words in order.'),
     # Min röst
     mr_ingress=('Skriv det du vill säga och tryck på Läs upp. Du bestämmer själv när och om något ska höras. '
                 'Allt stannar på den här datorn.',
@@ -150,7 +150,11 @@ def data_js():
                  a={v: ljudfil(o['id'], v) for v in ('us', 'uk') if ljudfil(o['id'], v)}) for o in ORD]
     open(os.path.join(ROT, 'ord-data.js'), 'w', encoding='utf-8').write(
         '// Byggs av _kalla/bygg.py från _kalla/innehall.py\nwindow.ORD=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
-        'window.FRASER=' + json.dumps(FRASER, ensure_ascii=False) + ';\n')
+        'window.FRASER=' + json.dumps(FRASER, ensure_ascii=False) + ';\n'
+        'window.MENINGAR=' + json.dumps(MENINGAR, ensure_ascii=False) + ';\n'
+        'window.LASTEXTER=' + json.dumps(LASTEXTER, ensure_ascii=False) + ';\n'
+        'window.HORTEXTER=' + json.dumps([dict(h, a={v: ljudfil('text-' + h['id'], v) for v in ('uk', 'us') if ljudfil('text-' + h['id'], v)}) for h in HORTEXTER], ensure_ascii=False) + ';\n'
+        'window.LARARE=' + json.dumps(LARARE, ensure_ascii=False) + ';\n')
 
 def bygg(l):
     upp = '../' if l else ''
@@ -169,7 +173,7 @@ def bygg(l):
     start = (f'<section class="hjalte"><h1>{t("hjalte", l)}</h1><p>{t("hjalte_p", l)}</p></section>'
              f'<section class="del"><h2><span class="flaggpar" aria-hidden="true">🇬🇧 🇺🇸</span> {t("engelska", l)}</h2><p class="ingress">{t("eng_text", l)}</p><ul class="delar">'
              + ruta('ordbank.html', 'ordbank', 'ordbank_text', 'bla', f'{len(ORD)} {t("ord_n", l)}')
-             + ruta('ovningar.html', 'ovningar', 'ova_text', 'mint', '4 ' + ('övningar' if not l else 'exercises'))
+             + ruta('ovningar.html', 'ovningar', 'ova_text', 'mint', '7 ' + ('övningar' if not l else 'exercises'))
              + f'</ul></section><section class="del"><h2><span aria-hidden="true">🇸🇪</span> {t("svenska", l)}</h2><p class="ingress">{t("sv_text", l)}</p><ul class="delar">'
              + ruta('min-rost.html', 'minrost', 'rost_text', 'terra', t('klar', l))
              + ruta(None, 'kansla', 'kansla_text', 'gul', t('kommer', l))
@@ -191,7 +195,9 @@ def bygg(l):
 
     # Övningar
     ov = (sti + f'<h1>{t("ovningar", l)}</h1><p class="ingress">{t("ov_ingress", l)}</p>'
-          '<ul class="ovningar" id="ovningar"></ul><div id="ovning" aria-live="polite"></div>')
+          f'<div id="ovlistor"><h2>{"Ord" if not l else "Words"}</h2><ul class="ovningar" id="ovningar"></ul>'
+          f'<h2>{"Meningar och texter" if not l else "Sentences and texts"}</h2><ul class="ovningar" id="ovningar2"></ul></div>'
+          '<div id="ovning" aria-live="polite"></div>')
     skriv('ovningar.html', sida('ovningar.html', t('ovningar', l), ov, l, 'mint', 'ovningar.html', ('ord-data.js', 'ova.js')))
 
     # Min röst
@@ -230,6 +236,11 @@ def bygg(l):
         f'<tr><td lang="en">{e(visa_ord(o))}</td>'
         + ''.join(f'<td><code>{o["id"]}-{v}.m4a</code> {"✅" if ljudfil(o["id"], v) else "<span class=sakn>–</span>"}</td>' for v in ('uk', 'us'))
         + '</tr>' for o in ORD)
+    trad = ''.join(f'<tr><td lang="en">{e(h["titel"])}</td>' + ''.join(
+        f'<td><code>text-{h["id"]}-{v}.m4a</code> {"✅" if ljudfil("text-" + h["id"], v) else "<span class=sakn>–</span>"}</td>' for v in ('uk', 'us')) + '</tr>' for h in HORTEXTER)
+    texttabell = (f'<h2>{"Hörförståelse: hela texter" if not l else "Listening: whole texts"}</h2>'
+                  f'<p class="liten">{"Läs hela texten i en inspelning. Texterna står under Övningar › Hörförståelse (Visa texten). Saknas inspelning används datorns röst." if not l else "Read the whole text in one recording. Without a recording the computer voice is used."}</p>'
+                  f'<div class="tabell"><table><thead><tr><th>Text</th><th>🇬🇧 {LARARE["uk"]}</th><th>🇺🇸 {LARARE["us"]}</th></tr></thead><tbody>{trad}</tbody></table></div>')
     if not l:
         la = sti + f'''<h1>{t("larare", l)}</h1><p class="ingress">{t("la_ingress", l)}</p>
 <ol class="steg">
@@ -238,7 +249,7 @@ def bygg(l):
 <li><h2>Lägg in filerna</h2><p>Filerna läggs i mappen <code>ljud/</code> på webbplatsen. Skicka dem till Nikola (eller till Claude i projektet), så läggs de in och knapparna blir aktiva.</p></li>
 </ol>
 <h2>Inspelningar ({inspelade} av {2 * len(ORD)})</h2>
-<div class="tabell"><table><thead><tr><th>Ord</th><th>🇬🇧 {LARARE['uk']} (brittiskt)</th><th>🇺🇸 {LARARE['us']} (amerikanskt)</th></tr></thead><tbody>{rader}</tbody></table></div>'''
+<div class="tabell"><table><thead><tr><th>Ord</th><th>🇬🇧 {LARARE['uk']} (brittiskt)</th><th>🇺🇸 {LARARE['us']} (amerikanskt)</th></tr></thead><tbody>{rader}</tbody></table></div>{texttabell}'''
     else:
         la = sti + f'''<h1>{t("larare", l)}</h1><p class="ingress">{t("la_ingress", l)}</p>
 <ol class="steg">
@@ -247,7 +258,7 @@ def bygg(l):
 <li><h2>Add the files</h2><p>The files go in the <code>ljud/</code> folder of the website. Send them to Nikola and the buttons become active.</p></li>
 </ol>
 <h2>Recordings ({inspelade} of {2 * len(ORD)})</h2>
-<div class="tabell"><table><thead><tr><th>Word</th><th>🇬🇧 {LARARE['uk']} (British)</th><th>🇺🇸 {LARARE['us']} (American)</th></tr></thead><tbody>{rader}</tbody></table></div>'''
+<div class="tabell"><table><thead><tr><th>Word</th><th>🇬🇧 {LARARE['uk']} (British)</th><th>🇺🇸 {LARARE['us']} (American)</th></tr></thead><tbody>{rader}</tbody></table></div>{texttabell}'''
     skriv('larare.html', sida('larare.html', t('larare', l), la, l, 'gul', 'larare.html'))
 
 def main():

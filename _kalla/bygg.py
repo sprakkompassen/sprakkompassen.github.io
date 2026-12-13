@@ -98,11 +98,14 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=()):
 <link rel="alternate" hreflang="{'sv' if l else 'en'}" href="{andra}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="{upp}bilder/favicon-32.png"><link rel="apple-touch-icon" href="{upp}bilder/ikon-180.png">
+<link rel="manifest" href="{upp}manifest.webmanifest"><meta name="theme-color" content="#1F4E5A">
+<meta name="apple-mobile-web-app-title" content="Språkkompassen"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="{upp}stil.css?v={version('stil.css')}">
 <style>:root{{--m:{m};--d:{d};--l:{lj}}}</style></head><body data-lang="{'en' if l else 'sv'}" data-upp="{upp}">
 <a class="hoppa" href="#innehall">{t('hoppa', l)}</a>
 <div class="rand" aria-hidden="true"><i style="background:#1A86B0"></i><i style="background:#D9483B"></i><i style="background:#E9B949"></i><i style="background:#E07A5F"></i><i style="background:#58A73E"></i></div>
-<header><div class="wrap topp"><a class="logo" href="index.html"><span class="lm" aria-hidden="true">🧭</span><span>{t('namn', l)}<small>{t('under', l)}</small></span></a>
+<header><div class="wrap topp"><a class="logo" href="index.html"><img class="lm" src="{upp}bilder/kompass-liten.png" alt=""><span>{t('namn', l)}<small>{t('under', l)}</small></span></a>
 <a class="sprak" href="{andra}" hreflang="{'sv' if l else 'en'}" lang="{'sv' if l else 'en'}" aria-label="{t('bytlang', l)}"><img class="flagga" src="{upp}flaggor/{'se' if l else 'uk'}.svg" alt=""> {t('byt', l)}</a></div>
 <nav class="wrap" aria-label="Meny"><a href="index.html"{" class=on aria-current=page" if aktiv == 'index.html' else ""}><i style="background:#2F2B26"></i>{t('start', l)}</a>{nav}</nav></header>
 <main id="innehall" class="wrap">{innehall}</main>

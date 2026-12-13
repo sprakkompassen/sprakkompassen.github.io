@@ -24,8 +24,12 @@
   function laddaRoster() {
     if (!tal) { info.textContent = L.ingenRost; return; }
     const alla = tal.getVoices();
-    roster = alla.filter(v => /^sv/i.test(v.lang)).concat(alla.filter(v => /^en/i.test(v.lang)));
-    rostVal.innerHTML = roster.length ? roster.map((v, i) => `<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')
+    // Kvinnliga svenska röster först, så att en sådan väljs automatiskt om datorn har en.
+    // Windows/Edge: Sofie, Hedvig. Mac/iPad/Safari: Alva, Klara. Chromebook/Chrome: Google svenska.
+    const kvinna = v => /sofie|hedvig|alva|klara|google svenska|female|kvinn/i.test(v.name);
+    const sv = alla.filter(v => /^sv/i.test(v.lang));
+    roster = sv.filter(kvinna).concat(sv.filter(v => !kvinna(v)), alla.filter(v => /^en/i.test(v.lang)));
+    rostVal.innerHTML = roster.length ? roster.map((v, i) => `<option value="${i}">${esc(v.name)} (${esc(v.lang)})${kvinna(v) ? ' ♀' : ''}</option>`).join('')
                                       : `<option value="">${L.std}</option>`;
     const sparadI = roster.findIndex(v => v.name === spar.rost);
     if (sparadI >= 0) rostVal.value = sparadI;

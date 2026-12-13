@@ -1,5 +1,14 @@
 // Språkkompassen: gemensamt. Uppspelning av lärarnas inspelningar (US/UK) och filter i ordbanken.
 (function () {
+  // Meny-knappen på mobil
+  const mk = document.querySelector('.menyknapp'), meny = document.getElementById('meny');
+  if (mk && meny) {
+    mk.addEventListener('click', () => {
+      const opp = mk.getAttribute('aria-expanded') !== 'true';
+      mk.setAttribute('aria-expanded', opp); meny.classList.toggle('oppen', opp);
+    });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && meny.classList.contains('oppen')) { mk.click(); mk.focus(); } });
+  }
   // En enda ljudspelare för hela sidan. Startas alltid av ett klick, så det fungerar i Safari och på Chromebook.
   const spelare = new Audio();
   spelare.preload = 'none';

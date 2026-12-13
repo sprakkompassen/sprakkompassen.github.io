@@ -30,14 +30,14 @@ T = dict(
     fot=('Språkkompassen · Allt du skriver stannar i din egen webbläsare. Ingen inloggning, inget skickas någonstans.',
          'Språkkompassen · Everything you write stays in your own browser. No login, nothing is sent anywhere.'),
     hjalte=('Välkommen till Språkkompassen', 'Welcome to Språkkompassen'),
-    hjalte_p=('Lyssna på engelska ord med både amerikanskt och brittiskt uttal, inspelade av våra lärare. '
+    hjalte_p=('Lyssna på engelska ord med både brittiskt och amerikanskt uttal, inspelade av våra lärare. '
               'Och använd svenskan på dina egna villkor, till exempel genom att skriva och låta datorn läsa upp.',
-              'Listen to English words in both American and British pronunciation, recorded by our teachers. '
+              'Listen to English words in both British and American pronunciation, recorded by our teachers. '
               'And use Swedish on your own terms, for example by writing and letting the computer read aloud.'),
-    eng_text=('Ett ord, två knappar: 🇺🇸 amerikanskt och 🇬🇧 brittiskt uttal.', 'One word, two buttons: 🇺🇸 American and 🇬🇧 British pronunciation.'),
+    eng_text=('Ett ord, två knappar: 🇬🇧 brittiskt och 🇺🇸 amerikanskt uttal.', 'One word, two buttons: 🇬🇧 British and 🇺🇸 American pronunciation.'),
     sv_text=('Verktyg för att uttrycka dig i skrift, i din egen takt.', 'Tools to express yourself in writing, at your own pace.'),
-    ordbank_text=('Ord med amerikanskt och brittiskt uttal.', 'Words with American and British pronunciation.'),
-    ova_text=('Träna orden: bild, översättning, US eller UK och hörövning.', 'Practise the words: pictures, translation, US or UK and listening.'),
+    ordbank_text=('Ord med brittiskt och amerikanskt uttal.', 'Words with British and American pronunciation.'),
+    ova_text=('Träna orden: bild, översättning, UK eller US och hörövning.', 'Practise the words: pictures, translation, UK or US and listening.'),
     rost_text=('Skriv, så läser datorn upp. Spara egna snabbfraser.', 'Write and the computer reads aloud. Save your own quick phrases.'),
     kansla=('Dagens känsla', 'Feeling of the day'),
     kansla_text=('En lugn incheckning utan ord.', 'A calm check-in without words.'),
@@ -49,8 +49,8 @@ T = dict(
     ord_n=('ord', 'words'),
     klar=('Klar att använda', 'Ready to use'),
     # Ordbanken
-    ob_ingress=('Tryck på 🇺🇸 för amerikanskt uttal och 🇬🇧 för brittiskt. Ibland skiljer sig också stavningen eller hela ordet.',
-                'Press 🇺🇸 for American and 🇬🇧 for British pronunciation. Sometimes the spelling or the whole word is different too.'),
+    ob_ingress=('Tryck på 🇬🇧 för brittiskt uttal och 🇺🇸 för amerikanskt. Ibland skiljer sig också stavningen eller hela ordet.',
+                'Press 🇬🇧 for British and 🇺🇸 for American pronunciation. Sometimes the spelling or the whole word is different too.'),
     sok=('Sök ord', 'Search words'), sok_ph=('Sök på engelska eller svenska', 'Search in English or Swedish'),
     alla=('Alla', 'All'),
     us_namn=('Amerikanskt', 'American'), uk_namn=('Brittiskt', 'British'),
@@ -121,7 +121,7 @@ def flaggor(txt, upp):
     return txt
 
 def visa_ord(o):
-    return o['us'] if o['us'] == o['uk'] else f"{o['us']} / {o['uk']}"
+    return o['us'] if o['us'] == o['uk'] else f"{o['uk']} / {o['us']}"
 
 def ljudknapp(o, v, l, upp):
     fil = ljudfil(o['id'], v)
@@ -138,12 +138,12 @@ def ordkort(o, l, upp):
     if o['us'] == o['uk']:
         rubrik = f'<h3 lang="en">{e(o["us"])}</h3>'
     else:
-        rubrik = (f'<h3 lang="en" class="tva"><span><small>🇺🇸 US</small>{e(o["us"])}</span>'
-                  f'<span><small>🇬🇧 UK</small>{e(o["uk"])}</span></h3>')
+        rubrik = (f'<h3 lang="en" class="tva"><span><small>🇬🇧 UK</small>{e(o["uk"])}</span>'
+                  f'<span><small>🇺🇸 US</small>{e(o["us"])}</span></h3>')
     sok = ' '.join({o['us'], o['uk'], o['sv']}).lower()
     return (f'<li class="kort ordkort" data-typ="{o["typ"]}" data-sok="{e(sok)}" id="{o["id"]}"><div class="emo" aria-hidden="true">{o["e"]}</div>'
             f'<div class="kt">{rubrik}<p class="sv" lang="sv">{"" if not l else "🇸🇪 "}{e(o["sv"])}</p>'
-            f'<div class="knappar">{ljudknapp(o, "us", l, upp)}{ljudknapp(o, "uk", l, upp)}</div></div></li>')
+            f'<div class="knappar">{ljudknapp(o, "uk", l, upp)}{ljudknapp(o, "us", l, upp)}</div></div></li>')
 
 def data_js():
     data = [dict(id=o['id'], us=o['us'], uk=o['uk'], sv=o['sv'], e=o['e'], typ=o['typ'],
@@ -167,7 +167,7 @@ def bygg(l):
         slut = '</a>' if href else '</div>'
         return f'<li>{tag} style="--m:{m};--d:{dk};--l:{lj}"><b>{t(k, l)}</b><span>{t(tk, l)}</span><em>{em}</em>{slut}</li>'
     start = (f'<section class="hjalte"><h1>{t("hjalte", l)}</h1><p>{t("hjalte_p", l)}</p></section>'
-             f'<section class="del"><h2><span class="flaggpar" aria-hidden="true">🇺🇸 🇬🇧</span> {t("engelska", l)}</h2><p class="ingress">{t("eng_text", l)}</p><ul class="delar">'
+             f'<section class="del"><h2><span class="flaggpar" aria-hidden="true">🇬🇧 🇺🇸</span> {t("engelska", l)}</h2><p class="ingress">{t("eng_text", l)}</p><ul class="delar">'
              + ruta('ordbank.html', 'ordbank', 'ordbank_text', 'bla', f'{len(ORD)} {t("ord_n", l)}')
              + ruta('ovningar.html', 'ovningar', 'ova_text', 'mint', '4 ' + ('övningar' if not l else 'exercises'))
              + f'</ul></section><section class="del"><h2><span aria-hidden="true">🇸🇪</span> {t("svenska", l)}</h2><p class="ingress">{t("sv_text", l)}</p><ul class="delar">'
@@ -228,26 +228,26 @@ def bygg(l):
     # För lärare
     rader = ''.join(
         f'<tr><td lang="en">{e(visa_ord(o))}</td>'
-        + ''.join(f'<td><code>{o["id"]}-{v}.m4a</code> {"✅" if ljudfil(o["id"], v) else "<span class=sakn>–</span>"}</td>' for v in ('us', 'uk'))
+        + ''.join(f'<td><code>{o["id"]}-{v}.m4a</code> {"✅" if ljudfil(o["id"], v) else "<span class=sakn>–</span>"}</td>' for v in ('uk', 'us'))
         + '</tr>' for o in ORD)
     if not l:
         la = sti + f'''<h1>{t("larare", l)}</h1><p class="ingress">{t("la_ingress", l)}</p>
 <ol class="steg">
-<li><h2>Spela in</h2><p>Läs in ett ord per inspelning med telefonens röstmemo (iPhone: Röstmemon). Säg bara ordet, en gång, tydligt. {LARARE['us']} läser kolumnen 🇺🇸 (amerikanskt) och {LARARE['uk']} kolumnen 🇬🇧 (brittiskt).</p></li>
-<li><h2>Döp filen</h2><p>Döp varje fil exakt enligt tabellen nedan, till exempel <code>water-us.m4a</code> och <code>water-uk.m4a</code>. Små bokstäver, inga mellanslag. Röstmemon sparar som .m4a, vilket fungerar både på Chromebook och i Safari. .mp3 går också bra.</p></li>
+<li><h2>Spela in</h2><p>Läs in ett ord per inspelning med telefonens röstmemo (iPhone: Röstmemon). Säg bara ordet, en gång, tydligt. {LARARE['uk']} läser kolumnen 🇬🇧 (brittiskt) och {LARARE['us']} kolumnen 🇺🇸 (amerikanskt).</p></li>
+<li><h2>Döp filen</h2><p>Döp varje fil exakt enligt tabellen nedan, till exempel <code>water-uk.m4a</code> och <code>water-us.m4a</code>. Små bokstäver, inga mellanslag. Röstmemon sparar som .m4a, vilket fungerar både på Chromebook och i Safari. .mp3 går också bra.</p></li>
 <li><h2>Lägg in filerna</h2><p>Filerna läggs i mappen <code>ljud/</code> på webbplatsen. Skicka dem till Nikola (eller till Claude i projektet), så läggs de in och knapparna blir aktiva.</p></li>
 </ol>
 <h2>Inspelningar ({inspelade} av {2 * len(ORD)})</h2>
-<div class="tabell"><table><thead><tr><th>Ord</th><th>🇺🇸 {LARARE['us']} (amerikanskt)</th><th>🇬🇧 {LARARE['uk']} (brittiskt)</th></tr></thead><tbody>{rader}</tbody></table></div>'''
+<div class="tabell"><table><thead><tr><th>Ord</th><th>🇬🇧 {LARARE['uk']} (brittiskt)</th><th>🇺🇸 {LARARE['us']} (amerikanskt)</th></tr></thead><tbody>{rader}</tbody></table></div>'''
     else:
         la = sti + f'''<h1>{t("larare", l)}</h1><p class="ingress">{t("la_ingress", l)}</p>
 <ol class="steg">
-<li><h2>Record</h2><p>Record one word per recording with the phone's voice memo app. Just say the word, once, clearly. {LARARE['us']} reads the 🇺🇸 column (American) and {LARARE['uk']} the 🇬🇧 column (British).</p></li>
-<li><h2>Name the file</h2><p>Name each file exactly as in the table below, for example <code>water-us.m4a</code> and <code>water-uk.m4a</code>. Lower case, no spaces. Voice memos are saved as .m4a, which works on Chromebook and in Safari. .mp3 is fine too.</p></li>
+<li><h2>Record</h2><p>Record one word per recording with the phone's voice memo app. Just say the word, once, clearly. {LARARE['uk']} reads the 🇬🇧 column (British) and {LARARE['us']} the 🇺🇸 column (American).</p></li>
+<li><h2>Name the file</h2><p>Name each file exactly as in the table below, for example <code>water-uk.m4a</code> and <code>water-us.m4a</code>. Lower case, no spaces. Voice memos are saved as .m4a, which works on Chromebook and in Safari. .mp3 is fine too.</p></li>
 <li><h2>Add the files</h2><p>The files go in the <code>ljud/</code> folder of the website. Send them to Nikola and the buttons become active.</p></li>
 </ol>
 <h2>Recordings ({inspelade} of {2 * len(ORD)})</h2>
-<div class="tabell"><table><thead><tr><th>Word</th><th>🇺🇸 {LARARE['us']} (American)</th><th>🇬🇧 {LARARE['uk']} (British)</th></tr></thead><tbody>{rader}</tbody></table></div>'''
+<div class="tabell"><table><thead><tr><th>Word</th><th>🇬🇧 {LARARE['uk']} (British)</th><th>🇺🇸 {LARARE['us']} (American)</th></tr></thead><tbody>{rader}</tbody></table></div>'''
     skriv('larare.html', sida('larare.html', t('larare', l), la, l, 'gul', 'larare.html'))
 
 def main():

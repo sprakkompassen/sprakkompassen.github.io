@@ -7,7 +7,7 @@ from grammatik import TIDER
 from vardag import LEKTIONER
 from svenska import FORHANDS, KANSLA, SKRIV, INSPEL
 import math
-from innehall import ORD, TYPER, FRASER, LARARE, MENINGAR, LASTEXTER, HORTEXTER
+from innehall import ORD, TYPER, FRASER, LARARE, MENINGAR, LASTEXTER, HORTEXTER, ORDSTOD, MOTSATSORD, GRADERA, MINIPAR
 
 ROT = os.environ.get('SK_UT', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LJUD = os.path.join(ROT, 'ljud')
@@ -57,6 +57,10 @@ T = dict(
     forhands=('Förhandsvisning', 'Preview'),
     ord_n=('ord', 'words'),
     klar=('Klar att använda', 'Ready to use'),
+    niva_fraga=('Hur bra kan jag ordet?', 'How well do I know the word?'),
+    niva_text=('Markera varje ord med den symbol som stämmer just nu. Det sparas bara på den här datorn och du kan ändra när du vill.',
+               'Mark each word with the symbol that is true right now. It is only saved on this computer and you can change it any time.'),
+    bara_trana=('Visa bara ord jag behöver träna mer', 'Only show words I need to practise more'),
     # Ordbanken
     ob_ingress=('Tryck på 🇬🇧 för brittiskt uttal och 🇺🇸 för amerikanskt. Ibland skiljer sig också stavningen eller hela ordet.',
                 'Press 🇬🇧 for British and 🇺🇸 for American pronunciation. Sometimes the spelling or the whole word is different too.'),
@@ -66,7 +70,7 @@ T = dict(
     saknas=('Inspelning kommer', 'Recording coming'),
     lyssna=('Lyssna', 'Listen'),
     # Övningar
-    ov_ingress=('Välj en övning. Alla svar har fyra alternativ eller ord att sätta i ordning.', 'Choose an exercise. Pick one of four answers, or put the words in order.'),
+    ov_ingress=('Välj en övning. Du kan göra om dem hur många gånger du vill.', 'Choose an exercise. You can do them again as many times as you like.'),
     # Min röst
     mr_ingress=('Skriv det du vill säga och tryck på Läs upp. Du bestämmer själv när och om något ska höras. '
                 'Allt stannar på den här datorn.',
@@ -143,6 +147,9 @@ def ljudknapp(o, v, l, upp):
     return (f'<button class="ljud {v}" disabled aria-label="{e(ord_)} ({namn}, {e(kod)}): {t("saknas", l)}" title="{e(kod)}: {t("saknas", l)}">'
             f'{flagga} {e(kod)}</button>')
 
+NIVAER = ([('❔', 'Känner inte till ordet'), ('👂', 'Har hört ordet men vet inte vad det betyder'), ('🤔', 'Tror att jag vet vad det betyder'), ('✅', 'Vet vad det betyder och kan använda det')],
+          [('❔', "I don't know the word"), ('👂', "I've heard it but don't know what it means"), ('🤔', 'I think I know what it means'), ('✅', 'I know what it means and can use it')])
+
 def ordkort(o, l, upp):
     if o['us'] == o['uk']:
         rubrik = f'<h3 lang="en">{e(o["us"])}</h3>'
@@ -152,10 +159,15 @@ def ordkort(o, l, upp):
     sok = ' '.join({o['us'], o['uk'], o['sv']}).lower()
     return (f'<li class="kort ordkort" data-typ="{o["typ"]}" data-sok="{e(sok)}" id="{o["id"]}"><div class="emo" aria-hidden="true">{o["e"]}</div>'
             f'<div class="kt">{rubrik}<p class="sv" lang="sv">{"" if not l else "🇸🇪 "}{e(o["sv"])}</p>'
-            f'<div class="knappar">{ljudknapp(o, "uk", l, upp)}{ljudknapp(o, "us", l, upp)}</div></div></li>')
+            f'<p class="exmening"><button class="tala-en" data-text="{e(ORDSTOD[o["id"]][0])}" aria-label="{t("lyssna", l)}: {e(ORDSTOD[o["id"]][0])}">▶</button>'
+            f'<span lang="en">{e(ORDSTOD[o["id"]][0])}</span></p>'
+            f'<div class="knappar">{ljudknapp(o, "uk", l, upp)}{ljudknapp(o, "us", l, upp)}</div>'
+            f'<div class="nivaval" role="group" aria-label="{t("niva_fraga", l)}: {e(visa_ord(o))}">'
+            + ''.join(f'<button data-n="{n}" title="{e(namn)}" aria-label="{e(namn)}" aria-pressed="false">{emo}</button>' for n, (emo, namn) in enumerate(NIVAER[l], 1))
+            + '</div></div></li>')
 
 def data_js():
-    data = [dict(id=o['id'], us=o['us'], uk=o['uk'], sv=o['sv'], e=o['e'], typ=o['typ'],
+    data = [dict(id=o['id'], us=o['us'], uk=o['uk'], sv=o['sv'], e=o['e'], typ=o['typ'], ex=ORDSTOD[o['id']][0], forkl=ORDSTOD[o['id']][1],
                  a={v: ljudfil(o['id'], v) for v in ('us', 'uk') if ljudfil(o['id'], v)}) for o in ORD]
     open(os.path.join(ROT, 'ord-data.js'), 'w', encoding='utf-8').write(
         '// Byggs av _kalla/bygg.py från _kalla/innehall.py\nwindow.ORD=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
@@ -163,7 +175,10 @@ def data_js():
         'window.MENINGAR=' + json.dumps(MENINGAR, ensure_ascii=False) + ';\n'
         'window.LASTEXTER=' + json.dumps(LASTEXTER, ensure_ascii=False) + ';\n'
         'window.HORTEXTER=' + json.dumps([dict(h, a={v: ljudfil('text-' + h['id'], v) for v in ('uk', 'us') if ljudfil('text-' + h['id'], v)}) for h in HORTEXTER], ensure_ascii=False) + ';\n'
-        'window.LARARE=' + json.dumps(LARARE, ensure_ascii=False) + ';\n')
+        'window.LARARE=' + json.dumps(LARARE, ensure_ascii=False) + ';\n'
+        'window.MOTSATSORD=' + json.dumps(MOTSATSORD, ensure_ascii=False) + ';\n'
+        'window.GRADERA=' + json.dumps(GRADERA, ensure_ascii=False) + ';\n'
+        'window.MINIPAR=' + json.dumps(MINIPAR, ensure_ascii=False) + ';\n')
 
 def bygg(l):
     upp = '../' if l else ''
@@ -182,7 +197,7 @@ def bygg(l):
     start = (f'<section class="hjalte"><h1>{t("hjalte", l)}</h1><p>{t("hjalte_p", l)}</p></section>'
              f'<section class="del"><h2><span class="flaggpar" aria-hidden="true">🇬🇧 🇺🇸</span> {t("engelska", l)}</h2><p class="ingress">{t("eng_text", l)}</p><ul class="delar">'
              + ruta('ordbank.html', 'ordbank', 'ordbank_text', 'bla', f'{len(ORD)} {t("ord_n", l)}')
-             + ruta('ovningar.html', 'ovningar', 'ova_text', 'mint', '7 ' + ('övningar' if not l else 'exercises'))
+             + ruta('ovningar.html', 'ovningar', 'ova_text', 'mint', '11 ' + ('övningar' if not l else 'exercises'))
              + ruta('vardag.html', 'vardag', 'vardag_text', 'gron', f'{len(LEKTIONER)} ' + ('lektioner' if not l else 'lessons'))
              + ruta('grammatik.html', 'grammatik', 'gram_text', 'lila', f'{len(TIDER)} ' + ('verbtider' if not l else 'tenses'))
              + f'</ul></section><section class="del"><h2><span aria-hidden="true">🇸🇪</span> {t("svenska", l)}</h2><p class="ingress">{t("sv_text", l)}</p><ul class="delar">'
@@ -197,7 +212,10 @@ def bygg(l):
     filter_ = (f'<div class="verktyg"><div class="filter" role="group" aria-label="Filter"><button class="on" data-typ="">{t("alla", l)}</button>'
                + ''.join(f'<button data-typ="{k}">{e(v[l])}</button>' for k, v in TYPER.items())
                + f'</div><label class="sokruta"><span class="dold">{t("sok", l)}</span><input id="sokord" type="search" placeholder="{t("sok_ph", l)}"></label></div>')
-    ob = sti + f'<h1>{t("ordbank", l)}</h1><p class="ingress">{t("ob_ingress", l)}</p>' + filter_
+    skala = ''.join(f'<li><span aria-hidden="true">{emo}</span> {e(namn)}</li>' for emo, namn in NIVAER[l])
+    ob = (sti + f'<h1>{t("ordbank", l)}</h1><p class="ingress">{t("ob_ingress", l)}</p>'
+          f'<details class="lararinfo minaord" open><summary>{t("niva_fraga", l)}</summary><p>{t("niva_text", l)}</p><ul class="nivaskala">{skala}</ul>'
+          f'<p id="nivasumma" class="liten" aria-live="polite"></p><label class="vaxla"><input type="checkbox" id="baratrana"> {t("bara_trana", l)}</label></details>' + filter_)
     for k, v in TYPER.items():
         ob += (f'<section class="grupp" data-grupp="{k}"><h2>{e(v[l])}</h2><ul class="kortlista">'
                + ''.join(ordkort(o, l, upp) for o in ORD if o['typ'] == k) + '</ul></section>')
@@ -207,7 +225,8 @@ def bygg(l):
     # Övningar
     ov = (sti + f'<h1>{t("ovningar", l)}</h1><p class="ingress">{t("ov_ingress", l)}</p>'
           f'<div id="ovlistor"><h2>{"Ord" if not l else "Words"}</h2><ul class="ovningar" id="ovningar"></ul>'
-          f'<h2>{"Meningar och texter" if not l else "Sentences and texts"}</h2><ul class="ovningar" id="ovningar2"></ul></div>'
+          f'<h2>{"Meningar och texter" if not l else "Sentences and texts"}</h2><ul class="ovningar" id="ovningar2"></ul>'
+          f'<h2>{"Lyssna noga" if not l else "Listen carefully"}</h2><ul class="ovningar" id="ovningar3"></ul></div>'
           '<div id="ovning" aria-live="polite"></div>')
     skriv('ovningar.html', sida('ovningar.html', t('ovningar', l), ov, l, 'mint', 'ovningar.html', ('ord-data.js', 'ova.js')))
 

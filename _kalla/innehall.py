@@ -46,6 +46,81 @@ ORD = [
     dict(id='fries', us='French fries', uk='chips', sv='pommes frites', e='🍟', typ='ord'),
 ]
 
+# ORD I SAMMANHANG: exempelmening (brittisk engelska) och en enkel förklaring på engelska för varje ord i ORD.
+# Används på ordkorten och i Ordmemory (ord mot förklaring). Ord ska inte läras isolerat.
+ORDSTOD = {
+    'water': ('Can I have a glass of water, please?', 'You drink it when you are thirsty.'),
+    'tomato': ('I put a tomato in my salad.', 'A red, round vegetable for salads.'),
+    'banana': ('I eat a banana after school.', 'A long, yellow fruit.'),
+    'apple': ('An apple a day keeps the doctor away.', 'A round fruit, red or green.'),
+    'dance': ('We dance to music at the party.', 'To move your body to music.'),
+    'bottle': ('She fills her bottle with water.', 'You keep drinks in it.'),
+    'car': ('My dad drives the car to work.', 'It has four wheels and you drive it.'),
+    'schedule': ('Our school schedule changes on Monday.', 'A plan that shows when things happen.'),
+    'garage': ('We keep our bikes in the garage.', 'A building where you park a car.'),
+    'often': ('I often play football with my friends.', 'Many times.'),
+    'color': ('What is your favourite colour?', 'Red, blue and green are examples.'),
+    'favorite': ('Pizza is my favourite food.', 'The one you like best.'),
+    'center': ('We met in the town centre.', 'The middle of something.'),
+    'gray': ('The sky is grey today.', 'The colour between black and white.'),
+    'neighbor': ('Our neighbour has a big dog.', 'A person who lives next to you.'),
+    'elevator': ('Take the lift to the third floor.', 'It takes you up and down in a building.'),
+    'cookie': ('I had a biscuit with my tea.', 'A small, sweet, dry cake.'),
+    'apartment': ('They live in a flat in Malmö.', 'A home in a big building.'),
+    'fall': ('The leaves fall off the trees in autumn.', 'The season after summer.'),
+    'truck': ('A big lorry stopped outside the shop.', 'A large vehicle that carries goods.'),
+    'sweater': ('Put on a warm jumper. It is cold.', 'Warm clothes for the top of your body.'),
+    'trash': ('Please put the rubbish in the bin.', 'Things you throw away.'),
+    'candy': ('We buy sweets on Saturdays.', 'Small, sweet things to eat.'),
+    'soccer': ('We play football in the park.', 'A sport where you kick a ball into a goal.'),
+    'pants': ('My new trousers are black.', 'Clothes for your legs.'),
+    'vacation': ('We went to Spain on holiday.', 'Time away from school or work.'),
+    'line': ('There was a long queue at the shop.', 'People waiting one after another.'),
+    'fries': ('Can I have fish and chips, please?', 'Long pieces of fried potato.'),
+}
+
+# MOTSATSORD: (ord, motsats, svenska för ordet). Övningen visar ett ord och fyra alternativ.
+MOTSATSORD = [
+    ('hot', 'cold', 'varm'), ('big', 'small', 'stor'), ('happy', 'sad', 'glad'), ('early', 'late', 'tidig'),
+    ('open', 'closed', 'öppen'), ('full', 'empty', 'full'), ('cheap', 'expensive', 'billig'), ('easy', 'difficult', 'lätt'),
+    ('fast', 'slow', 'snabb'), ('young', 'old', 'ung'), ('heavy', 'light', 'tung'), ('quiet', 'loud', 'tyst'),
+    ('tall', 'short', 'lång'), ('clean', 'dirty', 'ren'), ('strong', 'weak', 'stark'), ('first', 'last', 'först'),
+    ('always', 'never', 'alltid'), ('buy', 'sell', 'köpa'), ('win', 'lose', 'vinna'), ('remember', 'forget', 'komma ihåg'),
+]
+
+# GRADERA ORD: ord på en skala, från minst till mest. Eleven sätter dem i ordning.
+GRADERA = [
+    dict(fran=('kallast', 'coldest'), till=('varmast', 'hottest'), ord=['freezing', 'cold', 'cool', 'warm', 'hot'], e='🌡️'),
+    dict(fran=('minst', 'smallest'), till=('störst', 'biggest'), ord=['tiny', 'small', 'big', 'huge'], e='🐘'),
+    dict(fran=('sämst', 'worst'), till=('bäst', 'best'), ord=['terrible', 'bad', 'OK', 'good', 'amazing'], e='⭐'),
+    dict(fran=('mest sällan', 'least often'), till=('oftast', 'most often'), ord=['never', 'rarely', 'sometimes', 'often', 'always'], e='🔁'),
+    dict(fran=('tystast', 'quietest'), till=('högst', 'loudest'), ord=['whisper', 'talk', 'shout', 'scream'], e='🔊'),
+    dict(fran=('minst arg', 'least angry'), till=('argast', 'angriest'), ord=['annoyed', 'angry', 'furious'], e='😠'),
+    dict(fran=('långsammast', 'slowest'), till=('snabbast', 'fastest'), ord=['crawl', 'walk', 'jog', 'run', 'sprint'], e='🏃'),
+    dict(fran=('minst glad', 'least happy'), till=('gladast', 'happiest'), ord=['miserable', 'sad', 'happy', 'thrilled'], e='😊'),
+]
+
+# MINIMALA PAR: två ord som bara skiljer sig i ett ljud. Valda efter ljud som ofta är svåra för svensktalande:
+# v/w, s/z, sh/ch, th, korta och långa vokaler. (ord1, emoji1, ord2, emoji2, mening där ordet står som ___)
+MINIPAR = [
+    ('wine', '🍷', 'vine', '🍇', 'Look at that ___.'),
+    ('west', '🧭', 'vest', '🎽', 'Is that the ___?'),
+    ('ship', '🚢', 'chip', '🍟', 'I can see a ___.'),
+    ('ship', '🚢', 'sheep', '🐑', 'There is a big ___ near the water.'),
+    ('three', '3️⃣', 'tree', '🌳', 'I drew a ___ on the paper.'),
+    ('think', '🤔', 'sink', '🚰', 'I ___ about it every day.'),
+    ('price', '🏷️', 'prize', '🏆', 'What a great ___!'),
+    ('cap', '🧢', 'cup', '☕', 'Where is my ___?'),
+    ('pen', '🖊️', 'pan', '🍳', 'Can I borrow your ___?'),
+    ('bed', '🛏️', 'bad', '👎', 'That is a ___ idea.'),
+    ('live', '🏡', 'leave', '🚪', 'We ___ here.'),
+    ('full', '🍽️', 'fool', '🤡', "Don't be a ___!"),
+    ('jeep', '🚙', 'cheap', '💸', 'That one is ___.'),
+    ('fan', '🪭', 'van', '🚐', 'The ___ is white.'),
+    ('thin', '🥢', 'tin', '🥫', 'It is very ___.'),
+    ('bat', '🦇', 'bath', '🛁', 'There is a ___ in the house!'),
+]
+
 # MIN RÖST: färdiga snabbfraser (eleven kan lägga till och ta bort egna; de sparas bara i webbläsaren)
 FRASER = [
     'Jag vill svara.',
@@ -60,6 +135,10 @@ FRASER = [
     'Jag är klar.',
     'Jag vill skriva mitt svar i stället.',
     'Får jag gå på toaletten?',
+    'Kan du säga det igen?',
+    'Kan du prata lite långsammare?',
+    'Kan du skriva det på tavlan?',
+    'Vad betyder det ordet?',
 ]
 
 # LÄRARNA som spelar in (namnet visas på uttalsknapparna)
@@ -140,7 +219,7 @@ LASTEXTER = [
 ]
 
 HORTEXTER = [
-    dict(id='cafe', niva=1, titel='At the Café', text=(
+    dict(id='cafe', niva=1, titel='At the Café', nyckelord=[('a cup of', 'en kopp'), ('a piece of', 'en bit'), ('hot chocolate', 'varm choklad'), ('altogether', 'sammanlagt'), ('pounds', 'pund (brittiska pengar)')], text=(
         'Hi, I\'m Tom. Today I am at a café with my friend Mia. I would like a cup of hot chocolate and a piece of apple cake. '
         'Mia wants a glass of water and a cheese sandwich. It costs eight pounds altogether.'),
         fragor=[
@@ -149,7 +228,7 @@ HORTEXTER = [
             ('What does Mia want to eat?', ['A cheese sandwich', 'Apple cake', 'Soup', 'A salad']),
             ('How much does it cost?', ['Eight pounds', 'Five pounds', 'Eighteen pounds', 'Eight dollars']),
         ]),
-    dict(id='weekend', niva=2, titel='Weekend Plans', text=(
+    dict(id='weekend', niva=2, titel='Weekend Plans', nyckelord=[('free', 'ledig'), ('a match', 'en match'), ('afterwards', 'efteråt'), ('text me back', 'sms:a mig tillbaka'), ('before', 'före')], text=(
         'Hi Sam, it\'s Lily. Are you free on Saturday? There\'s a football match in the park at two o\'clock, and I thought we could go together. '
         'After the match we could get pizza at Luigi\'s. My dad can drive us home afterwards. Text me back before Friday evening, OK? See you!'),
         fragor=[
@@ -158,7 +237,7 @@ HORTEXTER = [
             ('What do they plan to do after the match?', ['Eat pizza', 'Go swimming', 'Watch a film', 'Go shopping']),
             ('When should Sam answer?', ['Before Friday evening', 'On Saturday morning', 'After the match', 'Tomorrow at two']),
         ]),
-    dict(id='announcement', niva=3, titel='School Announcement', text=(
+    dict(id='announcement', niva=3, titel='School Announcement', nyckelord=[('an announcement', 'ett meddelande'), ('cancelled', 'inställd'), ('instead', 'i stället'), ('moved to', 'flyttad till'), ('a packed lunch', 'en matsäck'), ('signed', 'underskriven')], text=(
         'Good morning, everyone. This is an announcement for all students in year nine. Because of the snow, today\'s trip to the science museum has been cancelled. '
         'Instead, you will have normal lessons, but the first lesson will start twenty minutes later than usual, at nine o\'clock. '
         'The trip has been moved to next Thursday. Please remember to bring a packed lunch and the signed letter from your parents. Thank you.'),

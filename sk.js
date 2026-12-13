@@ -29,9 +29,46 @@
     window.spelaLjud(b.dataset.src, b);
   });
 
+  // Exempelmeningar: läses upp med brittisk röst
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('.tala-en');
+    if (!b || !window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const r = speechSynthesis.getVoices();
+    const v = r.find(x => /^en[-_]GB/i.test(x.lang)) || r.find(x => /^en/i.test(x.lang));
+    const u = new SpeechSynthesisUtterance(b.dataset.text); u.lang = v ? v.lang : 'en-GB'; if (v) u.voice = v; u.rate = 0.9;
+    speechSynthesis.speak(u);
+  });
+  if (window.speechSynthesis) speechSynthesis.getVoices();
+
   // Ordbanken: filter och sökning
   const sok = document.getElementById('sokord');
   if (!sok) return;
+  // Hur bra kan jag ordet? (1–4, sparas bara i webbläsaren)
+  const NYCKEL = 'sk-ordniva';
+  const lasNiva = () => { try { return JSON.parse(localStorage.getItem(NYCKEL)) || {}; } catch (e) { return {}; } };
+  const en = document.body.dataset.lang === 'en';
+  const baraTrana = document.getElementById('baratrana');
+  function ritaNiva() {
+    const n = lasNiva(), antal = [0, 0, 0, 0, 0];
+    document.querySelectorAll('.ordkort').forEach(k => {
+      const v = n[k.id] || 0; antal[v]++;
+      k.dataset.niva = v;
+      k.querySelectorAll('.nivaval button').forEach(b => { const p = +b.dataset.n === v; b.classList.toggle('on', p); b.setAttribute('aria-pressed', p); });
+    });
+    const s = document.getElementById('nivasumma');
+    if (s) s.textContent = (en ? 'My words: ' : 'Mina ord: ') + `✅ ${antal[4]} · 🤔 ${antal[3]} · 👂 ${antal[2]} · ❔ ${antal[1]} · ` + (en ? 'not marked ' : 'inte markerade ') + antal[0];
+  }
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('.nivaval button');
+    if (!b) return;
+    const id = b.closest('.ordkort').id, n = lasNiva(), v = +b.dataset.n;
+    if (n[id] === v) delete n[id]; else n[id] = v;
+    try { localStorage.setItem(NYCKEL, JSON.stringify(n)); } catch (e) {}
+    ritaNiva(); if (baraTrana && baraTrana.checked) visa();
+  });
+  ritaNiva();
+  if (baraTrana) baraTrana.addEventListener('change', () => visa());
   let typ = '';
   const norm = s => s.toLowerCase().normalize('NFC').trim();
   function visa() {
@@ -40,7 +77,7 @@
     document.querySelectorAll('.grupp').forEach(g => {
       let synliga = 0;
       g.querySelectorAll('.ordkort').forEach(k => {
-        const ok = (!typ || k.dataset.typ === typ) && (!q || k.dataset.sok.includes(q));
+        const ok = (!typ || k.dataset.typ === typ) && (!q || k.dataset.sok.includes(q)) && !(baraTrana && baraTrana.checked && k.dataset.niva === '4');
         k.hidden = !ok; if (ok) synliga++;
       });
       g.hidden = !synliga; antal += synliga;

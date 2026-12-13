@@ -105,3 +105,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 th{font-size:13.5px;color:#6B6258}code{font-size:13.5px;background:#F4F3EF;border-radius:6px;padding:2px 6px}.sakn{color:#9A9188}
 .steg{margin-bottom:28px}
 [hidden]{display:none!important}
+.flaggpar{display:inline-flex;gap:8px;margin-right:4px}
+.ljud{min-width:0;white-space:nowrap}
+@media(max-width:560px){.knappar{gap:6px}.ordkort .kt{padding:10px 10px 12px}
+.ljud{font-size:13px;gap:4px;padding:8px 4px;border-radius:12px}.ljud .flagga{height:10px}}
+@media(max-width:360px){.ljud{font-size:12px}.ljud .flagga{height:9px}}
+@media(max-width:400px){.ljud{flex-direction:column;gap:3px;padding:7px 2px;font-size:13px}.ljud .flagga{height:11px}}

@@ -5,12 +5,12 @@
   const upp = document.body.dataset.upp || '';
   const L = en ? {
     fraga: 'Question', av: 'of', ratt: 'Correct!', fel: 'Not quite. The answer is', nasta: 'Next', igen: 'Play again', tillbaka: 'All exercises',
-    resultat: (r, n) => `You got ${r} of ${n} right.`, spela: '▶ Play again', us: '🇺🇸 American', uk: '🇬🇧 British',
+    resultat: (r, n) => `You got ${r} of ${n} right.`, spela: '▶ Play again', us: 'American', uk: 'British',
     behover: 'Needs at least 4 words with recordings.', bild: 'Which word fits the picture?', svq: 'What is this in English?',
     usuk: 'Is this word American or British?', hor: 'Listen. Which word do you hear?'
   } : {
     fraga: 'Fråga', av: 'av', ratt: 'Rätt!', fel: 'Inte riktigt. Svaret är', nasta: 'Nästa', igen: 'Spela igen', tillbaka: 'Alla övningar',
-    resultat: (r, n) => `Du fick ${r} av ${n} rätt.`, spela: '▶ Spela igen', us: '🇺🇸 Amerikanskt', uk: '🇬🇧 Brittiskt',
+    resultat: (r, n) => `Du fick ${r} av ${n} rätt.`, spela: '▶ Spela igen', us: 'Amerikanskt', uk: 'Brittiskt',
     behover: 'Behöver minst 4 ord med inspelningar.', bild: 'Vilket ord passar bilden?', svq: 'Vad heter det på engelska?',
     usuk: 'Är ordet amerikanskt eller brittiskt?', hor: 'Lyssna. Vilket ord hör du?'
   };
@@ -33,7 +33,7 @@
       ok: () => olika.length >= 2, fragor: () => blanda(olika).slice(0, 10).map(o => {
         const v = Math.random() < .5 ? 'us' : 'uk';
         return { q: L.usuk, stor: o[v], storLang: 'en', liten: o.e + ' ' + o.sv,
-          alt: [{ text: L.us, ratt: v === 'us' }, { text: L.uk, ratt: v === 'uk' }] };
+          alt: [{ text: L.us, flagga: 'us', ratt: v === 'us' }, { text: L.uk, flagga: 'uk', ratt: v === 'uk' }] };
       }) },
     { id: 'hor', namn: en ? 'Listen and choose' : 'Lyssna och välj', text: en ? 'Hear a teacher say a word, choose the right one.' : 'Hör en lärare säga ett ord och välj rätt.',
       ok: () => medLjud.length >= 4, fragor: () => blanda(medLjud).slice(0, 10).map(o => {
@@ -62,7 +62,7 @@
         ${f.stor ? `<p class="stor"${f.storLang ? ` lang="${f.storLang}"` : ''}>${esc(f.stor)}</p>` : ''}
         ${f.liten ? `<p class="liten">${esc(f.liten)}</p>` : ''}
         ${f.ljud ? `<p><button class="knapp" id="spelaigen">${L.spela}</button></p>` : ''}
-        <div class="alt">${f.alt.map((a, k) => `<button data-k="${k}"${a.lang ? ` lang="${a.lang}"` : ''}>${esc(a.text)}</button>`).join('')}</div>
+        <div class="alt">${f.alt.map((a, k) => `<button data-k="${k}"${a.lang ? ` lang="${a.lang}"` : ''}>${a.flagga ? `<img class="flagga" src="${upp}flaggor/${a.flagga}.svg" alt=""> ` : ''}${esc(a.text)}</button>`).join('')}</div>
         <div class="svar" id="svar"></div></div>`;
       if (f.ljud) {
         const sb = document.getElementById('spelaigen');

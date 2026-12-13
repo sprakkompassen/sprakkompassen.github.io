@@ -99,6 +99,8 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=()):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="{upp}bilder/favicon-32.png"><link rel="apple-touch-icon" href="{upp}bilder/ikon-180.png">
+<link rel="manifest" href="{upp}manifest.webmanifest"><meta name="theme-color" content="#1F4E5A">
+<meta name="apple-mobile-web-app-title" content="Språkkompassen"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="{upp}stil.css?v={version('stil.css')}">
 <style>:root{{--m:{m};--d:{d};--l:{lj}}}</style></head><body data-lang="{'en' if l else 'sv'}" data-upp="{upp}">
 <a class="hoppa" href="#innehall">{t('hoppa', l)}</a>

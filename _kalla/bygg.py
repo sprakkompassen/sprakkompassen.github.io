@@ -4,6 +4,8 @@
 import os, re, json, html, hashlib, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from grammatik import TIDER
+from vardag import LEKTIONER
+import math
 from innehall import ORD, TYPER, FRASER, LARARE, MENINGAR, LASTEXTER, HORTEXTER
 
 ROT = os.environ.get('SK_UT', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -27,6 +29,8 @@ T = dict(
     minrost=('Min röst', 'My voice'),
     larare=('För lärare', 'For teachers'),
     grammatik=('Grammatik', 'Grammar'),
+    vardag=('Vardagsengelska', 'Everyday English'),
+    vardag_text=('Korta lektioner: dialog att lyssna på, fraser och övningar.', 'Short lessons: a dialogue to listen to, phrases and exercises.'),
     gram_text=('Verbtiderna förklarade, med tidslinje, exempel och övning.', 'The verb tenses explained, with timeline, examples and practice.'),
     byt=('English', 'Svenska'),
     bytlang=('Read this page in English', 'Läs sidan på svenska'),
@@ -89,7 +93,7 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=()):
     upp = '../' if l else ''
     m, d, lj = FARG[farg] if farg else ('#9AA3AE', '#1E2B3A', '#F4F3EF')
     andra = ('en/' if not l else '../') + fil
-    meny = [('ordbank.html', 'ordbank', 'bla'), ('ovningar.html', 'ovningar', 'bla'), ('grammatik.html', 'grammatik', 'lila'), ('min-rost.html', 'minrost', 'terra'), ('larare.html', 'larare', 'gul')]
+    meny = [('ordbank.html', 'ordbank', 'bla'), ('ovningar.html', 'ovningar', 'bla'), ('vardag.html', 'vardag', 'gron'), ('grammatik.html', 'grammatik', 'lila'), ('min-rost.html', 'minrost', 'terra'), ('larare.html', 'larare', 'gul')]
     nav = ''.join(f'<a href="{f}"{" class=on aria-current=page" if aktiv == f else ""}><i style="background:{FARG[c][0]}"></i>{e(t(k, l))}</a>'
                   for f, k, c in meny)
     innehall = flaggor(innehall, upp)
@@ -177,6 +181,7 @@ def bygg(l):
              f'<section class="del"><h2><span class="flaggpar" aria-hidden="true">🇬🇧 🇺🇸</span> {t("engelska", l)}</h2><p class="ingress">{t("eng_text", l)}</p><ul class="delar">'
              + ruta('ordbank.html', 'ordbank', 'ordbank_text', 'bla', f'{len(ORD)} {t("ord_n", l)}')
              + ruta('ovningar.html', 'ovningar', 'ova_text', 'mint', '7 ' + ('övningar' if not l else 'exercises'))
+             + ruta('vardag.html', 'vardag', 'vardag_text', 'gron', f'{len(LEKTIONER)} ' + ('lektioner' if not l else 'lessons'))
              + ruta('grammatik.html', 'grammatik', 'gram_text', 'lila', f'{len(TIDER)} ' + ('verbtider' if not l else 'tenses'))
              + f'</ul></section><section class="del"><h2><span aria-hidden="true">🇸🇪</span> {t("svenska", l)}</h2><p class="ingress">{t("sv_text", l)}</p><ul class="delar">'
              + ruta('min-rost.html', 'minrost', 'rost_text', 'terra', t('klar', l))
@@ -316,13 +321,86 @@ def bygg_grammatik(l):
             + (f'<a href="grammatik-{nasta["id"]}.html"><span lang="en">{e(nasta["namn"])}</span> →</a>' if nasta else '') + '</nav>')
         skriv(f'grammatik-{x["id"]}.html', sida(f'grammatik-{x["id"]}.html', x['namn'], innehall, l, x['farg'], 'grammatik.html', ('grammatik.js',)))
 
+def klocka(h, m):
+    """Analog klocka som SVG."""
+    def hand(vinkel, langd, bredd, farg):
+        a = math.radians(vinkel)
+        return f'<line x1="70" y1="70" x2="{70 + langd * math.sin(a):.1f}" y2="{70 - langd * math.cos(a):.1f}" stroke="{farg}" stroke-width="{bredd}" stroke-linecap="round"/>'
+    streck = ''.join(f'<line x1="{70 + 52 * math.sin(math.radians(i * 30)):.1f}" y1="{70 - 52 * math.cos(math.radians(i * 30)):.1f}" '
+                     f'x2="{70 + 58 * math.sin(math.radians(i * 30)):.1f}" y2="{70 - 58 * math.cos(math.radians(i * 30)):.1f}" stroke="#2F2B26" stroke-width="{4 if i % 3 == 0 else 2}"/>' for i in range(12))
+    siffror = ''.join(f'<text x="{70 + 42 * math.sin(math.radians(n * 30)):.1f}" y="{75 - 42 * math.cos(math.radians(n * 30)):.1f}" text-anchor="middle">{n}</text>' for n in (12, 3, 6, 9))
+    return (f'<svg class="ovbild-svg" viewBox="0 0 140 140" role="img" aria-label="Klocka">'
+            f'<circle cx="70" cy="70" r="64" fill="#fff" stroke="#2F2B26" stroke-width="5"/>{streck}<g font-size="14" font-weight="700" fill="#4A433C" font-family="Inter,sans-serif">{siffror}</g>'
+            f'{hand((h % 12) * 30 + m * 0.5, 32, 7, "#2F2B26")}{hand(m * 6, 48, 4, "var(--m)")}<circle cx="70" cy="70" r="5" fill="#2F2B26"/></svg>')
+
+def prepbild(scen, prep):
+    """Bild med en katt och ett bord eller en låda."""
+    katt = lambda x, y, s: f'<text x="{x}" y="{y}" font-size="{s}" text-anchor="middle">🐱</text>'
+    if scen == 'bord':
+        bord = ('<rect x="70" y="70" width="140" height="12" rx="4" fill="#9A6B45"/>'
+                '<rect x="82" y="82" width="10" height="62" fill="#7A5235"/><rect x="188" y="82" width="10" height="62" fill="#7A5235"/>')
+        k = {'on': katt(140, 66, 44), 'under': katt(140, 140, 44), 'next to': katt(250, 142, 44)}[prep]
+        inne = bord + k
+    else:
+        lada = '<rect x="90" y="62" width="110" height="82" rx="4" fill="#C8955F" stroke="#8A5A2E" stroke-width="3"/>'
+        if prep == 'in':  # öppen låda: mörk insida, flikar uppåt, katten sticker upp ur lådan
+            inne = ('<path d="M90,80 L60,52 L90,62 Z M200,80 L230,52 L200,62 Z" fill="#B07D48" stroke="#8A5A2E" stroke-width="3" stroke-linejoin="round"/>'
+                    '<rect x="90" y="62" width="110" height="22" fill="#6E4A26"/>' + katt(145, 86, 46)
+                    + '<rect x="90" y="80" width="110" height="64" rx="4" fill="#C8955F" stroke="#8A5A2E" stroke-width="3"/>')
+        elif prep == 'behind':  # katten tittar fram bakom lådans kant
+            inne = katt(205, 118, 46) + lada
+        else:  # in front of
+            inne = lada + katt(145, 142, 52)
+    return f'<svg class="ovbild-svg bred" viewBox="0 0 300 160" role="img" aria-label="Bild"><line x1="10" y1="145" x2="290" y2="145" stroke="#0000002a" stroke-width="3"/>{inne}</svg>'
+
+def bygg_vardag(l):
+    ut = os.path.join(ROT, 'en') if l else ROT
+    def skriv(fil, txt): open(os.path.join(ut, fil), 'w', encoding='utf-8').write(txt)
+    sti = f'<p class="sti"><a href="index.html">{t("start", l)}</a></p>'
+    ingress = ('Korta lektioner för att träna engelska i vardagen. Lyssna på dialogen, lär dig fraserna och gör övningarna.',
+               'Short lessons to practise everyday English. Listen to the dialogue, learn the phrases and do the exercises.')[l]
+    rutor = ''.join(f'<li><a href="vardag-{x["id"]}.html" style="--m:{FARG[x["farg"]][0]};--d:{FARG[x["farg"]][1]};--l:{FARG[x["farg"]][2]}">'
+                    f'<span class="lekemo" aria-hidden="true">{x["emoji"]}</span><b>{n + 1}. {e(x["namn"][l])}</b><span>{e(x["mal"][l])}</span></a></li>'
+                    for n, x in enumerate(LEKTIONER))
+    skriv('vardag.html', sida('vardag.html', t('vardag', l), sti + f'<h1>{t("vardag", l)}</h1><p class="ingress">{ingress}</p><ul class="rutor gram">{rutor}</ul>', l, 'gron', 'vardag.html'))
+    H = (('Dialog', '▶ Spela hela dialogen', 'Visa svenska', 'Fraser', 'Öva', 'Fråga', 'av', 'Rätt!', 'Fel – rätt svar:', 'Nästa', 'Du fick {r} av {n} rätt.', 'Gör om', 'Lyssna och välj rätt svar.', 'Vad är klockan?', '▶ Lyssna igen', 'Nästa lektion', '■ Stopp'),
+         ('Dialogue', '▶ Play the whole dialogue', 'Show Swedish', 'Phrases', 'Practise', 'Question', 'of', 'Correct!', 'Wrong – correct answer:', 'Next', 'You got {r} of {n} right.', 'Try again', 'Listen and choose the right answer.', "What's the time?", '▶ Listen again', 'Next lesson', '■ Stop'))[l]
+    for n, x in enumerate(LEKTIONER):
+        nasta = LEKTIONER[n + 1] if n + 1 < len(LEKTIONER) else None
+        fragor = []
+        for q in x['ovning']:
+            f = dict(q)
+            if q['typ'] == 'klocka':
+                f['bild'] = klocka(q['h'], q['m']); f['q'] = H[13]; f['qlang'] = 'en'
+            elif q['typ'] == 'prep':
+                f['bild'] = prepbild(q['scen'], q['prep'])
+            elif q['typ'] == 'lyssna':
+                f['q'] = H[12]; f['qlang'] = ''
+            fragor.append(f)
+        talare = []
+        for namn, _, _ in x['dialog']:
+            if namn not in talare: talare.append(namn)
+        dialog = ''.join(f'<li class="replik t{talare.index(namn) % 2}"><button class="lyssna-en" data-text="{e(en_)}" aria-label="{t("lyssna", l)}">▶</button>'
+                         f'<span><b class="namn">{e(namn)}</b> <span lang="en">{e(en_)}</span><small lang="sv">{e(sv_)}</small></span></li>' for namn, en_, sv_ in x['dialog'])
+        fraser = ''.join(f'<li><button class="lyssna-en" data-text="{e(en_.replace(" – ", ", ").replace("…", ""))}" aria-label="{t("lyssna", l)}">▶</button><span><b lang="en">{e(en_)}</b><small lang="sv">{e(sv_)}</small></span></li>' for en_, sv_ in x['fraser'])
+        innehall = (f'<p class="sti"><a href="index.html">{t("start", l)}</a> › <a href="vardag.html">{t("vardag", l)}</a></p>'
+            f'<h1><span aria-hidden="true">{x["emoji"]}</span> {n + 1}. {e(x["namn"][l])}</h1><p class="ingress">{e(x["mal"][l])}</p>'
+            f'<div class="gramgrid"><section class="gramkort"><h2>{H[0]}</h2><div class="rad"><button class="knapp" id="spelaalla">{H[1]}</button><button class="knapp ljus" id="stoppa">{H[16]}</button>'
+            f'<label class="vaxla"><input type="checkbox" id="visasv" checked> {H[2]}</label></div><ol class="dialog" id="dialog">{dialog}</ol></section>'
+            f'<section class="gramkort"><h2>{H[3]}</h2><ul class="exempel">{fraser}</ul></section></div>'
+            f'<section class="ovkort bred"><h2>{H[4]}</h2><div id="vardagova" data-ov="{e(json.dumps(fragor, ensure_ascii=False))}" data-h="{e(json.dumps(H, ensure_ascii=False))}"></div></section>'
+            '<nav class="bladdra">' + (f'<a href="vardag-{LEKTIONER[n - 1]["id"]}.html">← {e(LEKTIONER[n - 1]["namn"][l])}</a>' if n else '<span></span>')
+            + (f'<a href="vardag-{nasta["id"]}.html">{e(nasta["namn"][l])} →</a>' if nasta else '') + '</nav>')
+        skriv(f'vardag-{x["id"]}.html', sida(f'vardag-{x["id"]}.html', x['namn'][l], innehall, l, x['farg'], 'vardag.html', ('vardag.js',)))
+
 def main():
     os.makedirs(LJUD, exist_ok=True)
     data_js()
     bygg(0); bygg(1)
     bygg_grammatik(0); bygg_grammatik(1)
+    bygg_vardag(0); bygg_vardag(1)
     n = sum(1 for o in ORD for v in ('us', 'uk') if ljudfil(o['id'], v))
-    print(f'Byggt: {len(ORD)} ord, {len(TIDER)} verbtider, {n} inspelningar, {len(FRASER)} snabbfraser, {len(FILER)} sidor x 2 språk.')
+    print(f'Byggt: {len(ORD)} ord, {len(TIDER)} verbtider, {len(LEKTIONER)} lektioner, {n} inspelningar, {len(FRASER)} snabbfraser, {len(FILER)} sidor x 2 språk.')
 
 if __name__ == '__main__':
     main()

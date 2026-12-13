@@ -73,10 +73,11 @@ footer{border-top:1px solid #0000001a;padding-top:18px;padding-bottom:30px;font-
 .ordkort h3.tva small{font-family:Inter,sans-serif;font-size:11.5px;font-weight:600;color:#6B6258}
 .knappar{display:flex;gap:8px;margin-top:auto;padding-top:6px}
 .ljud{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:14px;padding:10px 8px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:44px}
-.ljud .fl{font-size:20px;line-height:1}
+.flagga{height:.8em;width:auto;vertical-align:-.05em;border-radius:2px;box-shadow:0 0 0 1px #0000001a}
+.ljud .flagga{height:15px}
 .ljud.us{background:#E3F1F7;color:#0F5F82}.ljud.uk{background:#FCE9E6;color:#8C2219}
 .ljud.us:hover:not(:disabled){background:#1A86B0;color:#fff}.ljud.uk:hover:not(:disabled){background:#D9483B;color:#fff}
-.ljud:disabled{background:#EEECE7;color:#9A9188;cursor:not-allowed}.ljud:disabled .fl{filter:grayscale(1);opacity:.5}
+.ljud:disabled{background:#EEECE7;color:#9A9188;cursor:not-allowed}.ljud:disabled .flagga{filter:grayscale(1);opacity:.5}
 .ljud.spelar{box-shadow:0 0 0 3px #2F2B26}
 .ovq{font-weight:600;font-size:18px;margin:0}.ovkort .stor{font-size:44px}.liten{font-size:14.5px;color:#6B6258}
 .ovningar button:disabled{opacity:.55;cursor:not-allowed;transform:none}

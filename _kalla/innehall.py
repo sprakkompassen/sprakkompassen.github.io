@@ -61,3 +61,6 @@ FRASER = [
     'Jag vill skriva mitt svar i stället.',
     'Får jag gå på toaletten?',
 ]
+
+# LÄRARNA som spelar in (namnet visas på uttalsknapparna)
+LARARE = {'us': 'Lisa', 'uk': 'Camilla'}

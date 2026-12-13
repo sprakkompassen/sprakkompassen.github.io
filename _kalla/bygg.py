@@ -3,7 +3,7 @@
 # Svenska sidor i roten, engelska i en/. Alla länkar är relativa, så sajten fungerar på vilken adress som helst.
 import os, re, json, html, hashlib, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from innehall import ORD, TYPER, FRASER
+from innehall import ORD, TYPER, FRASER, LARARE
 
 ROT = os.environ.get('SK_UT', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LJUD = os.path.join(ROT, 'ljud')
@@ -89,6 +89,7 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=()):
     meny = [('ordbank.html', 'ordbank', 'bla'), ('ovningar.html', 'ovningar', 'bla'), ('min-rost.html', 'minrost', 'terra'), ('larare.html', 'larare', 'gul')]
     nav = ''.join(f'<a href="{f}"{" class=on aria-current=page" if aktiv == f else ""}><i style="background:{FARG[c][0]}"></i>{e(t(k, l))}</a>'
                   for f, k, c in meny)
+    innehall = flaggor(innehall, upp)
     js = ''.join(f'<script src="{upp}{s}?v={version(s)}"></script>' for s in ('sk.js',) + tuple(skript))
     return f'''<!doctype html>
 <html lang="{'en' if l else 'sv'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -102,7 +103,7 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=()):
 <a class="hoppa" href="#innehall">{t('hoppa', l)}</a>
 <div class="rand" aria-hidden="true"><i style="background:#1A86B0"></i><i style="background:#D9483B"></i><i style="background:#E9B949"></i><i style="background:#E07A5F"></i><i style="background:#58A73E"></i></div>
 <header><div class="wrap topp"><a class="logo" href="index.html"><span class="lm" aria-hidden="true">🧭</span><span>{t('namn', l)}<small>{t('under', l)}</small></span></a>
-<a class="sprak" href="{andra}" hreflang="{'sv' if l else 'en'}" lang="{'sv' if l else 'en'}" aria-label="{t('bytlang', l)}">{'🇸🇪' if l else '🇬🇧'} {t('byt', l)}</a></div>
+<a class="sprak" href="{andra}" hreflang="{'sv' if l else 'en'}" lang="{'sv' if l else 'en'}" aria-label="{t('bytlang', l)}"><img class="flagga" src="{upp}flaggor/{'se' if l else 'uk'}.svg" alt=""> {t('byt', l)}</a></div>
 <nav class="wrap" aria-label="Meny"><a href="index.html"{" class=on aria-current=page" if aktiv == 'index.html' else ""}><i style="background:#2F2B26"></i>{t('start', l)}</a>{nav}</nav></header>
 <main id="innehall" class="wrap">{innehall}</main>
 <footer class="wrap"><p>{t('fot', l)}</p></footer>
@@ -110,19 +111,25 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=()):
 </body></html>
 '''
 
+def flaggor(txt, upp):
+    """Byt flagg-emoji mot bilder: Windows visar inte flagg-emoji (bara bokstäverna US/GB)."""
+    for emo, kod in (('🇺🇸', 'us'), ('🇬🇧', 'uk'), ('🇸🇪', 'se')):
+        txt = txt.replace(emo, f'<img class="flagga" src="{upp}flaggor/{kod}.svg" alt="" aria-hidden="true">')
+    return txt
+
 def visa_ord(o):
     return o['us'] if o['us'] == o['uk'] else f"{o['us']} / {o['uk']}"
 
 def ljudknapp(o, v, l, upp):
     fil = ljudfil(o['id'], v)
-    flagga, kod = ('🇺🇸', 'US') if v == 'us' else ('🇬🇧', 'UK')
+    flagga, kod = ('🇺🇸', LARARE['us']) if v == 'us' else ('🇬🇧', LARARE['uk'])
     namn = t('us_namn' if v == 'us' else 'uk_namn', l)
     ord_ = o[v]
     if fil:
-        return (f'<button class="ljud {v}" data-src="{upp}{fil}" aria-label="{e(t("lyssna", l))}: {e(ord_)} ({namn})" title="{namn}">'
-                f'<span class="fl" aria-hidden="true">{flagga}</span> {kod}</button>')
-    return (f'<button class="ljud {v}" disabled aria-label="{e(ord_)} ({namn}): {t("saknas", l)}" title="{t("saknas", l)}">'
-            f'<span class="fl" aria-hidden="true">{flagga}</span> {kod}</button>')
+        return (f'<button class="ljud {v}" data-src="{upp}{fil}" aria-label="{e(t("lyssna", l))}: {e(ord_)} ({namn}, {e(kod)})" title="{namn}: {e(kod)}">'
+                f'{flagga} {e(kod)}</button>')
+    return (f'<button class="ljud {v}" disabled aria-label="{e(ord_)} ({namn}, {e(kod)}): {t("saknas", l)}" title="{e(kod)}: {t("saknas", l)}">'
+            f'{flagga} {e(kod)}</button>')
 
 def ordkort(o, l, upp):
     if o['us'] == o['uk']:
@@ -223,21 +230,21 @@ def bygg(l):
     if not l:
         la = sti + f'''<h1>{t("larare", l)}</h1><p class="ingress">{t("la_ingress", l)}</p>
 <ol class="steg">
-<li><h2>Spela in</h2><p>Läs in ett ord per inspelning med telefonens röstmemo (iPhone: Röstmemon). Säg bara ordet, en gång, tydligt. Den amerikanska läraren läser kolumnen 🇺🇸 och den brittiska läraren kolumnen 🇬🇧.</p></li>
+<li><h2>Spela in</h2><p>Läs in ett ord per inspelning med telefonens röstmemo (iPhone: Röstmemon). Säg bara ordet, en gång, tydligt. {LARARE['us']} läser kolumnen 🇺🇸 (amerikanskt) och {LARARE['uk']} kolumnen 🇬🇧 (brittiskt).</p></li>
 <li><h2>Döp filen</h2><p>Döp varje fil exakt enligt tabellen nedan, till exempel <code>water-us.m4a</code> och <code>water-uk.m4a</code>. Små bokstäver, inga mellanslag. Röstmemon sparar som .m4a, vilket fungerar både på Chromebook och i Safari. .mp3 går också bra.</p></li>
 <li><h2>Lägg in filerna</h2><p>Filerna läggs i mappen <code>ljud/</code> på webbplatsen. Skicka dem till Nikola (eller till Claude i projektet), så läggs de in och knapparna blir aktiva.</p></li>
 </ol>
 <h2>Inspelningar ({inspelade} av {2 * len(ORD)})</h2>
-<div class="tabell"><table><thead><tr><th>Ord</th><th>🇺🇸 Amerikanskt</th><th>🇬🇧 Brittiskt</th></tr></thead><tbody>{rader}</tbody></table></div>'''
+<div class="tabell"><table><thead><tr><th>Ord</th><th>🇺🇸 {LARARE['us']} (amerikanskt)</th><th>🇬🇧 {LARARE['uk']} (brittiskt)</th></tr></thead><tbody>{rader}</tbody></table></div>'''
     else:
         la = sti + f'''<h1>{t("larare", l)}</h1><p class="ingress">{t("la_ingress", l)}</p>
 <ol class="steg">
-<li><h2>Record</h2><p>Record one word per recording with the phone's voice memo app. Just say the word, once, clearly. The American teacher reads the 🇺🇸 column and the British teacher the 🇬🇧 column.</p></li>
+<li><h2>Record</h2><p>Record one word per recording with the phone's voice memo app. Just say the word, once, clearly. {LARARE['us']} reads the 🇺🇸 column (American) and {LARARE['uk']} the 🇬🇧 column (British).</p></li>
 <li><h2>Name the file</h2><p>Name each file exactly as in the table below, for example <code>water-us.m4a</code> and <code>water-uk.m4a</code>. Lower case, no spaces. Voice memos are saved as .m4a, which works on Chromebook and in Safari. .mp3 is fine too.</p></li>
 <li><h2>Add the files</h2><p>The files go in the <code>ljud/</code> folder of the website. Send them to Nikola and the buttons become active.</p></li>
 </ol>
 <h2>Recordings ({inspelade} of {2 * len(ORD)})</h2>
-<div class="tabell"><table><thead><tr><th>Word</th><th>🇺🇸 American</th><th>🇬🇧 British</th></tr></thead><tbody>{rader}</tbody></table></div>'''
+<div class="tabell"><table><thead><tr><th>Word</th><th>🇺🇸 {LARARE['us']} (American)</th><th>🇬🇧 {LARARE['uk']} (British)</th></tr></thead><tbody>{rader}</tbody></table></div>'''
     skriv('larare.html', sida('larare.html', t('larare', l), la, l, 'gul', 'larare.html'))
 
 def main():

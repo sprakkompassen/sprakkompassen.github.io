@@ -128,3 +128,24 @@ th{font-size:13.5px;color:#6B6258}code{font-size:13.5px;background:#F4F3EF;borde
 .nivatagg{display:inline-block;font-size:12.5px;font-weight:700;background:var(--l);color:var(--d);border-radius:999px;padding:2px 9px;margin-right:6px;vertical-align:2px}
 .valj{grid-template-columns:1fr}
 .lyssnarad .ljud{flex:0 0 auto;padding:10px 18px}
+.rutor.gram{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.rutor.gram .tidslinje{margin-top:8px;background:#fff9;border-radius:12px}
+.tidslinje{width:100%;max-width:520px;height:auto;display:block;font:600 15px Inter,sans-serif;fill:#4A433C;margin:6px 0 10px}
+.gramgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px;margin-bottom:24px}
+.gramkort{background:#fff;border-radius:24px;padding:22px 26px}
+.gramkort h2{font-size:22px;margin:0 0 10px}.gramkort h2:not(:first-child){margin-top:20px}
+.gramkort ul{margin:0;padding-left:20px}.gramkort li{margin-bottom:6px}
+.bojning th{font-family:Fraunces,Georgia,serif;font-size:22px;color:var(--d);width:36px;text-align:center}
+.bojning td{font-size:16px}
+.signal{display:flex;flex-wrap:wrap;gap:8px;margin:0}.signal span{background:var(--l);color:var(--d);font-weight:600;border-radius:999px;padding:5px 12px;font-size:15px}
+.exempel{list-style:none;padding:0!important}.exempel li{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.exempel b{display:block;font-weight:600}.exempel small{display:block;color:#6B6258;font-size:14.5px}
+.lyssna-en{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:0;background:var(--l);color:var(--d);cursor:pointer;font-size:14px}
+.lyssna-en:hover{background:var(--m);color:#fff}
+.gramova h2{font-size:26px;margin:0}
+.lucka{display:inline-block;min-width:3em;border-bottom:2px solid #2F2B26;text-align:center;padding:0 4px;margin:0 2px}
+.lucka.ok{color:#2E6E28;border-color:#58A73E}.lucka.nej{color:#8C2219;border-color:#D9483B}
+.svarrad{margin:6px 0 0;font-size:15px;min-height:1em}
+.bladdra{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.bladdra a{background:#fff;border-radius:999px;padding:10px 18px;font-weight:600;text-decoration:none;color:var(--d)}
+@media(max-width:560px){.gramgrid{grid-template-columns:1fr}.gramkort{padding:18px 18px}}

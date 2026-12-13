@@ -368,13 +368,25 @@
   document.getElementById('ovningar').innerHTML += ORDOVN.map(kort).join('');
   document.getElementById('ovningar2').innerHTML = TEXTOVN.map(kort).join('');
   document.getElementById('ovningar3').innerHTML = LJUDOVN.map(kort).join('');
+  // Alltid synlig väg tillbaka till listan medan en övning pågår
+  const ovtopp = document.createElement('p');
+  ovtopp.className = 'ovtopp'; ovtopp.hidden = true;
+  ovtopp.innerHTML = `<button class="tillbakalank" type="button">← ${L.tillbaka}</button>`;
+  yta.before(ovtopp);
+  ovtopp.querySelector('button').onclick = () => tillbaka();
   lista.addEventListener('click', ev => {
     const b = ev.target.closest('button[data-id]');
     if (!b || b.disabled) return;
+    if (!(history.state && history.state.ovning)) history.pushState({ ovning: b.dataset.id }, '');
+    ovtopp.hidden = false;
+    window.scrollTo(0, ovtopp.offsetTop - 20);
     const o = OVNINGAR.find(x => x.id === b.dataset.id);
     if (o) starta(o); else TEXTOVN.concat(ORDOVN, LJUDOVN).find(x => x.id === b.dataset.id).starta();
   });
-  function tillbaka() { if (window.speechSynthesis) speechSynthesis.cancel(); yta.innerHTML = ''; lista.hidden = false; lista.querySelector('button').focus(); }
+  // Webbläsarens bakåtknapp (och bakåt-svep på mobilen) stänger övningen i stället för att lämna sidan
+  function stang() { if (window.speechSynthesis) speechSynthesis.cancel(); yta.innerHTML = ''; ovtopp.hidden = true; lista.hidden = false; lista.querySelector('button').focus(); }
+  function tillbaka() { if (history.state && history.state.ovning) history.back(); else stang(); }
+  window.addEventListener('popstate', () => { if (lista.hidden) stang(); });
 
   function starta(ov) {
     const fr = ov.fragor();

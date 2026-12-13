@@ -53,7 +53,6 @@ footer{border-top:1px solid #0000001a;padding-top:18px;padding-bottom:30px;font-
 .alt button{border:2px solid #0000001a;background:#F3EDE4;border-radius:16px;padding:14px 16px;font:inherit;font-weight:600;font-size:17px;cursor:pointer;text-align:left}
 .alt button:hover:not(:disabled){border-color:var(--m)}.alt .ratt{background:#EAF4EA;border-color:#6F8F5E}.alt .fel{background:#FDEBE7;border-color:#B5654B}
 .svar{margin:16px 0 0}.svar .knapp{margin-top:12px}
-@media(max-width:700px){nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav a{white-space:nowrap}}
 .alt button:disabled{color:#2F2B26;cursor:default}
 
 /* Språkkompassen */
@@ -226,3 +225,35 @@ th{font-size:13.5px;color:#6B6258}code{font-size:13.5px;background:#F3EDE4;borde
 .nyckelord li{display:block}.nyckelord li .lyssna-ord{vertical-align:middle;margin-right:8px}
 .nivaskala li{margin:0!important}
 @media(max-width:560px){.hjalte{padding:22px 18px}.hjalte p{font-size:16.5px}}
+
+/* Meny grupperad i Engelska/Svenska; på mobil bakom en Meny-knapp */
+nav#meny{align-items:center;row-gap:8px}
+nav#meny .grupp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;background:#ffffff55;box-shadow:inset 0 0 0 1px #0000000d}
+nav#meny .gnamn{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#6B6258;margin-right:2px}
+nav#meny .gnamn .flagga{height:11px}
+.toppknappar{display:flex;gap:8px;align-items:center}
+.menyknapp{display:none;border:1px solid #0000001a;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;font-size:15px;color:#2F2B26;cursor:pointer}
+.menyknapp[aria-expanded=true]{background:#2F2B26;color:#fff}
+.sprak .kort{display:none}
+@media(max-width:760px){
+ header .wrap:first-child{flex-wrap:nowrap;padding-top:12px;padding-bottom:10px}
+ header .wrap:first-child{gap:10px}
+ .logo{font-size:19px;gap:8px;min-width:0}.logo .lm{width:36px;height:36px;border-radius:10px}.logo small{display:none}
+ .toppknappar{gap:6px;flex-shrink:0}
+ .sprak{padding:8px 11px}.sprak .lang{display:none}
+ .menyknapp{display:inline-flex;gap:6px;align-items:center}
+ nav#meny{display:none;flex-direction:column;align-items:stretch;gap:12px;padding-bottom:18px}
+ nav#meny.oppen{display:flex}
+ nav#meny .grupp{display:grid;grid-template-columns:1fr 1fr;border-radius:20px;padding:10px;background:#ffffff80}
+ nav#meny .gnamn{grid-column:1/-1;padding:2px 4px}
+ nav#meny a{white-space:nowrap}
+ .sti{margin-top:16px}
+}
+/* Bläddra mellan lektioner */
+.bladdra{margin-top:8px}
+.bladdra a{display:flex;flex-direction:column;gap:2px;border-radius:18px;padding:12px 18px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--m) 40%,#fff);max-width:48%}
+.bladdra a small{font-size:12.5px;font-weight:600;color:#6B6258;text-transform:uppercase;letter-spacing:.4px}
+.bladdra a.fram{text-align:right;margin-left:auto}
+@media(max-width:400px){.wrap{padding-left:14px;padding-right:14px}.logo{font-size:17px;gap:6px}.logo .lm{width:32px;height:32px}header .wrap:first-child{gap:6px}.sprak{padding:7px 9px}.menyknapp{padding:7px 12px}}
+@media(max-width:560px){.bladdra a{max-width:100%;flex:1 1 100%}.bladdra a.fram{text-align:left}}
+.ovtopp{margin:0 0 12px}.tillbakalank{border:0;background:none;padding:6px 0;font:inherit;font-weight:600;font-size:15px;color:var(--d);cursor:pointer}.tillbakalank:hover{text-decoration:underline}

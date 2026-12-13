@@ -44,6 +44,9 @@ T = dict(
     vardag_text=('Korta lektioner: dialog att lyssna på, fraser och övningar.', 'Short lessons: a dialogue to listen to, phrases and exercises.'),
     gram_text=('Verbtiderna förklarade, med tidslinje, exempel och övning.', 'The verb tenses explained, with timeline, examples and practice.'),
     byt=('English', 'Svenska'),
+    meny=('Meny', 'Menu'),
+    forra=('Föregående', 'Previous'),
+    nasta=('Nästa', 'Next'),
     bytlang=('Read this page in English', 'Läs sidan på svenska'),
     fot=('Språkkompassen · Allt du skriver stannar i din egen webbläsare. Ingen inloggning, inget skickas någonstans.',
          'Språkkompassen · Everything you write stays in your own browser. No login, nothing is sent anywhere.'),
@@ -111,9 +114,15 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=()):
     upp = '../' if l else ''
     m, d, lj = FARG[farg] if farg else ('#C3AE99', '#6D553D', '#F7F2EA')
     andra = ('en/' if not l else '../') + fil
-    meny = [('ordbank.html', 'ordbank', 'bla'), ('ovningar.html', 'ovningar', 'mint'), ('vardag.html', 'vardag', 'gron'), ('grammatik.html', 'grammatik', 'lila'), ('min-rost.html', 'minrost', 'terra'), ('larare.html', 'larare', 'beige')]
-    nav = ''.join(f'<a href="{f}"{" class=on aria-current=page" if aktiv == f else ""}><i style="background:{FARG[c][0]}"></i>{e(t(k, l))}</a>'
-                  for f, k, c in meny)
+    def lank(f, k, c):
+        return f'<a href="{f}"{" class=on aria-current=page" if aktiv == f else ""}><i style="background:{FARG[c][0]}"></i>{e(t(k, l))}</a>'
+    eng = [('ordbank.html', 'ordbank', 'bla'), ('ovningar.html', 'ovningar', 'mint'), ('vardag.html', 'vardag', 'gron'), ('grammatik.html', 'grammatik', 'lila')]
+    sve = [('min-rost.html', 'minrost', 'terra'), ('dagens-kansla.html', 'kansla', 'gul'), ('skrivstudio.html', 'skriv', 'mintgron'), ('min-inspelning.html', 'inspel', 'ljuslila')]
+    flagg = lambda kod: f'<img class="flagga" src="{upp}flaggor/{kod}.svg" alt="">'
+    nav = (f'<a href="index.html"{" class=on aria-current=page" if aktiv == "index.html" else ""}><i style="background:#2F2B26"></i>{t("start", l)}</a>'
+           f'<div class="grupp" role="group" aria-label="{t("engelska", l)}"><span class="gnamn">{flagg("uk")}{flagg("us")} {t("engelska", l)}</span>' + ''.join(lank(*x) for x in eng) + '</div>'
+           f'<div class="grupp" role="group" aria-label="{t("svenska", l)}"><span class="gnamn">{flagg("se")} {t("svenska", l)}</span>' + ''.join(lank(*x) for x in sve) + '</div>'
+           + lank('larare.html', 'larare', 'beige'))
     innehall = flaggor(innehall, upp)
     js = ''.join(f'<script src="{upp}{s}?v={version(s)}"></script>' for s in ('sk.js',) + tuple(skript))
     return f'''<!doctype html>
@@ -131,8 +140,8 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=()):
 <a class="hoppa" href="#innehall">{t('hoppa', l)}</a>
 <div class="rand" aria-hidden="true"><i style="background:#7698BD"></i><i style="background:#7EADB5"></i><i style="background:#808D73"></i><i style="background:#A59EC0"></i><i style="background:#C98A74"></i><i style="background:#D6AA63"></i><i style="background:#CD9AA3"></i></div>
 <header><div class="wrap topp"><a class="logo" href="index.html"><img class="lm" src="{upp}bilder/kompass-liten.png" alt=""><span>{t('namn', l)}<small>{t('under', l)}</small></span></a>
-<a class="sprak" href="{andra}" hreflang="{'sv' if l else 'en'}" lang="{'sv' if l else 'en'}" aria-label="{t('bytlang', l)}"><img class="flagga" src="{upp}flaggor/{'se' if l else 'uk'}.svg" alt=""> {t('byt', l)}</a></div>
-<nav class="wrap" aria-label="Meny"><a href="index.html"{" class=on aria-current=page" if aktiv == 'index.html' else ""}><i style="background:#2F2B26"></i>{t('start', l)}</a>{nav}</nav></header>
+<span class="toppknappar"><a class="sprak" href="{andra}" hreflang="{'sv' if l else 'en'}" lang="{'sv' if l else 'en'}" aria-label="{t('bytlang', l)}"><img class="flagga" src="{upp}flaggor/{'se' if l else 'uk'}.svg" alt=""> <span class="lang">{t('byt', l)}</span><span class="kort">{'SV' if l else 'EN'}</span></a><button class="menyknapp" type="button" aria-expanded="false" aria-controls="meny"><span aria-hidden="true">☰</span> {t('meny', l)}</button></span></div>
+<nav class="wrap" id="meny" aria-label="{t('meny', l)}">{nav}</nav></header>
 <main id="innehall" class="wrap">{innehall}</main>
 <footer class="wrap"><p>{t('fot', l)}</p></footer>
 {js}
@@ -301,7 +310,7 @@ def bygg(l):
 </ol>
 <h2>Recordings ({inspelade} of {2 * len(ORD)})</h2>
 <div class="tabell"><table><thead><tr><th>Word</th><th>🇬🇧 {LARARE['uk']} (British)</th><th>🇺🇸 {LARARE['us']} (American)</th></tr></thead><tbody>{rader}</tbody></table></div>{texttabell}'''
-    skriv('larare.html', sida('larare.html', t('larare', l), la, l, 'gul', 'larare.html'))
+    skriv('larare.html', sida('larare.html', t('larare', l), la, l, 'beige', 'larare.html'))
 
 def tidslinje(typ, l):
     """Enkel tidslinje som SVG: förr – nu – framtid, med markering för när verbtiden används."""
@@ -350,8 +359,8 @@ def bygg_grammatik(l):
                 f'<li><button class="lyssna-en" data-text="{e(en_)}" aria-label="{t("lyssna", l)}">▶</button><span><b lang="en">{e(en_)}</b><small lang="sv">{e(sv_)}</small></span></li>' for en_, sv_ in x['exempel']) + '</ul></section></div>'
             f'<section class="ovkort bred gramova"><h2>{H[5]}</h2><div id="gramova" data-ov="{e(ov)}" data-h="{e(json.dumps(H[6:], ensure_ascii=False))}"></div></section>'
             '<nav class="bladdra" aria-label="Fler verbtider">'
-            + (f'<a href="grammatik-{fore["id"]}.html">← <span lang="en">{e(fore["namn"])}</span></a>' if fore else '<span></span>')
-            + (f'<a href="grammatik-{nasta["id"]}.html"><span lang="en">{e(nasta["namn"])}</span> →</a>' if nasta else '') + '</nav>')
+            + (f'<a href="grammatik-{fore["id"]}.html"><small>← {t("forra", l)}</small><span lang="en">{e(fore["namn"])}</span></a>' if fore else '')
+            + (f'<a class="fram" href="grammatik-{nasta["id"]}.html"><small>{t("nasta", l)} →</small><span lang="en">{e(nasta["namn"])}</span></a>' if nasta else '') + '</nav>')
         skriv(f'grammatik-{x["id"]}.html', sida(f'grammatik-{x["id"]}.html', x['namn'], innehall, l, x['farg'], 'grammatik.html', ('grammatik.js',)))
 
 def klocka(h, m):
@@ -422,8 +431,8 @@ def bygg_vardag(l):
             f'<label class="vaxla"><input type="checkbox" id="visasv" checked> {H[2]}</label></div><ol class="dialog" id="dialog">{dialog}</ol></section>'
             f'<section class="gramkort"><h2>{H[3]}</h2><ul class="exempel">{fraser}</ul></section></div>'
             f'<section class="ovkort bred"><h2>{H[4]}</h2><div id="vardagova" data-ov="{e(json.dumps(fragor, ensure_ascii=False))}" data-h="{e(json.dumps(H, ensure_ascii=False))}"></div></section>'
-            '<nav class="bladdra">' + (f'<a href="vardag-{LEKTIONER[n - 1]["id"]}.html">← {e(LEKTIONER[n - 1]["namn"][l])}</a>' if n else '<span></span>')
-            + (f'<a href="vardag-{nasta["id"]}.html">{e(nasta["namn"][l])} →</a>' if nasta else '') + '</nav>')
+            f'<nav class="bladdra" aria-label="{t("vardag", l)}">' + (f'<a href="vardag-{LEKTIONER[n - 1]["id"]}.html"><small>← {t("forra", l)}</small>{e(LEKTIONER[n - 1]["namn"][l])}</a>' if n else '')
+            + (f'<a class="fram" href="vardag-{nasta["id"]}.html"><small>{t("nasta", l)} →</small>{e(nasta["namn"][l])}</a>' if nasta else '') + '</nav>')
         skriv(f'vardag-{x["id"]}.html', sida(f'vardag-{x["id"]}.html', x['namn'][l], innehall, l, x['farg'], 'vardag.html', ('vardag.js',)))
 
 def bygg_svenska(l):
@@ -445,14 +454,14 @@ def bygg_svenska(l):
                 f'<div class="rad"><button class="knapp stor-knapp" id="visakansla" disabled>{"⛶ Visa för läraren" if not l else "⛶ Show the teacher"}</button>'
                 f'<button class="knapp ljus" id="rensakansla">{"Börja om" if not l else "Start over"}</button></div></section>'
                 f'<div id="storvy" class="storvy" hidden role="dialog" aria-modal="true"><p class="kemo-stor" id="storemoji"></p><p id="stortext" lang="sv"></p><button class="knapp" id="stang">{"Stäng" if not l else "Close"}</button></div>')
-    skriv('dagens-kansla.html', sida('dagens-kansla.html', t('kansla', l), innehall, l, k['farg'], None, ('svenska.js',)))
+    skriv('dagens-kansla.html', sida('dagens-kansla.html', t('kansla', l), innehall, l, k['farg'], 'dagens-kansla.html', ('svenska.js',)))
     # Skrivstudio
     d = SKRIV
     rutor = ''.join(f'<li><button class="uppgiftval" data-id="{u["id"]}"><span class="lekemo" aria-hidden="true">{u["emoji"]}</span><b lang="sv">{e(u["namn"])}</b>'
                     f'<span lang="sv">{e(u["text"])}</span><em class="stjarna" data-id="{u["id"]}"></em></button></li>' for u in d['uppgifter'])
     innehall = (topp(d, 'skriv') + f'<p class="stjarnor" id="stjarnor" aria-live="polite"></p><ul class="ovningar" id="uppgifter">{rutor}</ul>'
                 f'<div id="uppgift" data-uppgifter="{e(json.dumps(d["uppgifter"], ensure_ascii=False))}" data-en="{1 if l else 0}"></div>')
-    skriv('skrivstudio.html', sida('skrivstudio.html', t('skriv', l), innehall, l, d['farg'], None, ('svenska.js',)))
+    skriv('skrivstudio.html', sida('skrivstudio.html', t('skriv', l), innehall, l, d['farg'], 'skrivstudio.html', ('svenska.js',)))
     # Min inspelning
     d = INSPEL
     forslag = ''.join(f'<li lang="sv">{e(f)}</li>' for f in d['forslag'])
@@ -463,7 +472,7 @@ def bygg_svenska(l):
                 f'<span id="inspelstatus" class="liten" aria-live="polite"></span></div>'
                 f'<div id="inspelningar"></div><p class="liten">🔒 {L2[4]}</p></section>'
                 f'<section class="gramkort"><h2>{L2[3]}</h2><ul>{forslag}</ul></section>')
-    skriv('min-inspelning.html', sida('min-inspelning.html', t('inspel', l), innehall, l, d['farg'], None, ('svenska.js',)))
+    skriv('min-inspelning.html', sida('min-inspelning.html', t('inspel', l), innehall, l, d['farg'], 'min-inspelning.html', ('svenska.js',)))
 
 def main():
     os.makedirs(LJUD, exist_ok=True)

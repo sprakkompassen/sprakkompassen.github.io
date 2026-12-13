@@ -20,7 +20,7 @@ KANSLA = dict(
 )
 
 SKRIV = dict(
-    id='skrivstudio', farg='gron',
+    id='skrivstudio', farg='mintgron',
     om=('Korta och trygga skrivuppgifter på svenska. Varje uppgift har ord och meningsstartare som stöd. '
         'Du kan låta datorn läsa upp det du har skrivit och får en stjärna för varje klar uppgift. Det finns inga rätt eller fel svar.',
         'Short, safe writing tasks in Swedish. Each task has words and sentence starters as support. '
@@ -47,7 +47,7 @@ SKRIV = dict(
 )
 
 INSPEL = dict(
-    id='min-inspelning', farg='lila',
+    id='min-inspelning', farg='ljuslila',
     om=('Helt frivilligt. Här kan du spela in din egen röst och lyssna på den själv. Inspelningen finns bara kvar tills du stänger sidan '
         'eller trycker på Ta bort. Den sparas inte och skickas aldrig någonstans. Ingen annan hör den om du inte själv väljer att spela upp den.',
         'Completely optional. Here you can record your own voice and listen to it yourself. The recording only exists until you close the page '

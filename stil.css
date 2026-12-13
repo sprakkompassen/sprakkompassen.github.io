@@ -224,7 +224,8 @@ th{font-size:13.5px;color:#6B6258}code{font-size:13.5px;background:#F3EDE4;borde
 .efter{font-size:19px;font-style:italic;margin:4px 0 10px}
 .nyckelord li{display:block}.nyckelord li .lyssna-ord{vertical-align:middle;margin-right:8px}
 .nivaskala li{margin:0!important}
-@media(max-width:560px){.hjalte{padding:22px 18px}.hjalte p{font-size:16.5px}}
+.hjalte .hkort{display:none}
+@media(max-width:560px){.hjalte{padding:16px 18px;border-radius:22px;margin:14px 0 22px}.hjalte p{font-size:15.5px;line-height:1.5}.hjalte .hlang{display:none}.hjalte .hkort{display:block}}
 
 /* Meny grupperad i Engelska/Svenska; på mobil bakom en Meny-knapp */
 nav#meny{align-items:center;row-gap:8px}

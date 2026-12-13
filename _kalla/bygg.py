@@ -51,6 +51,8 @@ T = dict(
     fot=('Språkkompassen · Allt du skriver stannar i din egen webbläsare. Ingen inloggning, inget skickas någonstans.',
          'Språkkompassen · Everything you write stays in your own browser. No login, nothing is sent anywhere.'),
     hjalte=('Språkkompassen', 'Språkkompassen'),
+    hjalte_kort=('Träna engelska och svenska i din egen takt: ord, uttal och grammatik på engelska, och verktyg för att skriva och få text uppläst på svenska.',
+                 'Practise English and Swedish at your own pace: words, pronunciation and grammar in English, and tools for writing and having text read aloud in Swedish.'),
     hjalte_p=('Här tränar du både engelska och svenska. I den engelska delen övar du ord, uttal, grammatik och vardagsfraser, '
               'och lyssnar på brittiskt och amerikanskt uttal inspelat av våra lärare. I den svenska delen finns verktyg för att '
               'skriva, få text uppläst och uttrycka dig i din egen takt. Instruktionerna finns på svenska och engelska – byt språk med knappen högst upp.',
@@ -215,7 +217,7 @@ def bygg(l):
         tag = f'<a href="{href}"' if href else '<div class="snart"'
         slut = '</a>' if href else '</div>'
         return f'<li>{tag} style="--m:{m};--d:{dk};--l:{lj}"><b>{t(k, l)}</b><span>{t(tk, l)}</span><em>{em}</em>{slut}</li>'
-    start = (f'<section class="hjalte"><h1 class="dold">{t("hjalte", l)}</h1><p>{t("hjalte_p", l)}</p></section>'
+    start = (f'<section class="hjalte"><h1 class="dold">{t("hjalte", l)}</h1><p class="hlang">{t("hjalte_p", l)}</p><p class="hkort">{t("hjalte_kort", l)}</p></section>'
              f'<section class="del"><h2><span class="flaggpar" aria-hidden="true">🇬🇧 🇺🇸</span> {t("engelska", l)}</h2><p class="ingress">{t("eng_text", l)}</p><ul class="delar">'
              + ruta('ordbank.html', 'ordbank', 'ordbank_text', 'bla', f'{len(ORD)} {t("ord_n", l)}')
              + ruta('ovningar.html', 'ovningar', 'ova_text', 'mint', '11 ' + ('övningar' if not l else 'exercises'))

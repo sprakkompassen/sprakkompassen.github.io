@@ -7,6 +7,7 @@ from grammatik import TIDER
 from vardag import LEKTIONER
 from svenska import FORHANDS, KANSLA, SKRIV, INSPEL
 from uppgifter import upp as uppgifter
+from sv_omraden import SV_OMRADEN
 from sv_ovn import SV_MENINGAR, SV_LASTEXTER, SV_HORTEXTER, ORDTAVLA
 import math
 from innehall import ORD, TYPER, FRASER, LARARE, MENINGAR, LASTEXTER, HORTEXTER, ORDSTOD, MOTSATSORD, GRADERA, MINIPAR
@@ -62,7 +63,7 @@ T = dict(
               'and listen to British and American pronunciation recorded by our teachers. In the Swedish part there are tools for writing, '
               'having text read aloud and expressing yourself at your own pace. The instructions are in Swedish and English – switch language with the button at the top.'),
     eng_text=('Här tränar du engelska: ord med 🇬🇧 brittiskt och 🇺🇸 amerikanskt uttal, övningar, vardagsengelska och grammatik.', 'One word, two buttons: 🇬🇧 British and 🇺🇸 American pronunciation.'),
-    sv_text=('Här tränar du svenska: läs, lyssna och bygg meningar, och uttryck dig i skrift i din egen takt.', 'Tools to express yourself in writing, at your own pace.'),
+    sv_text=('Välj vad du vill träna. Varje område har övningar i tre nivåer, från lätt till utmaning.', 'Tools to express yourself in writing, at your own pace.'),
     ordbank_text=('Ord med brittiskt och amerikanskt uttal.', 'Words with British and American pronunciation.'),
     sv_ova_text=('Läs- och hörförståelse, bygg meningar, bild och ord, lucktext, dialog och mycket mer, i tre nivåer.', ''),
     ova_text=('Läs- och hörförståelse, bygg meningar, bild och ord, lucktext, dialog och mycket mer, i tre nivåer.', 'Practise words, build sentences, reading and listening.'),
@@ -117,15 +118,15 @@ FILER = ['index.html', 'ordbank.html', 'ovningar.html', 'min-rost.html', 'larare
 STI_EN = '<p class="sti"><a href="index.html">Start</a> › <a href="engelska.html">Engelska</a></p>'
 STI_SV = '<p class="sti"><a href="index.html">Start</a> › <a href="svenska.html">Svenska</a></p>'
 
-def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=(), amne=''):
+def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=(), amne='', omrade=''):
     """l = 0 svenska (roten), 1 engelska (en/)."""
     upp = '../' if l else ''
     m, d, lj = FARG[farg] if farg else ('#C3AE99', '#6D553D', '#F7F2EA')
     andra = ('en/' if not l else '../') + fil
     def lank(f, k, c):
-        return f'<a href="{f}"{" class=on aria-current=page" if aktiv == f else ""}><i style="background:{FARG[c][0]}"></i>{e(t(k, l))}</a>'
+        return f'<a href="{f}"{" class=on aria-current=page" if aktiv == f else ""}><i style="background:{FARG[c][0]}"></i>{e(t(k, l) if k in T else k)}</a>'
     eng = [('ordbank.html', 'ordbank', 'bla'), ('ovningar.html', 'ovningar', 'mint'), ('vardag.html', 'vardag', 'gron'), ('grammatik.html', 'grammatik', 'lila')]
-    sve = [('svenska-ovningar.html', 'ovningar', 'aprikos'), ('min-rost.html', 'minrost', 'terra'), ('dagens-kansla.html', 'kansla', 'gul'), ('skrivstudio.html', 'skriv', 'mintgron')]
+    sve = [(o['fil'], o['namn'], o['farg']) for o in SV_OMRADEN]
     # Min inspelning är pausad tills vidare (2026-12-20) och visas inte för elever
     flagg = lambda kod: f'<img class="flagga" src="{upp}flaggor/{kod}.svg" alt="">'
     nav = (f'<a href="index.html"{" class=on aria-current=page" if aktiv == "index.html" else ""}><i style="background:#2F2B26"></i>{t("start", l)}</a>'
@@ -148,7 +149,7 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=(), amne=''):
 <link rel="manifest" href="{upp}manifest.webmanifest"><meta name="theme-color" content="#587785">
 <meta name="apple-mobile-web-app-title" content="Språkkompassen"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="{upp}stil.css?v={version('stil.css')}">
-<style>:root{{--m:{m};--d:{d};--l:{lj}}}</style></head><body data-lang="{'en' if l else 'sv'}" data-upp="{upp}"{f' data-amne="{amne}"' if amne else ''}>
+<style>:root{{--m:{m};--d:{d};--l:{lj}}}</style></head><body data-lang="{'en' if l else 'sv'}" data-upp="{upp}"{f' data-amne="{amne}"' if amne else ''}{f' data-omrade="{omrade}"' if omrade else ''}>
 <a class="hoppa" href="#innehall">{t('hoppa', l)}</a>
 <div class="rand" aria-hidden="true"><i style="background:#7698BD"></i><i style="background:#7EADB5"></i><i style="background:#808D73"></i><i style="background:#A59EC0"></i><i style="background:#C98A74"></i><i style="background:#D6AA63"></i><i style="background:#CD9AA3"></i></div>
 <header><div class="wrap topp"><a class="logo" href="index.html"><img class="lm" src="{upp}bilder/kompass-liten.png" alt=""><span>{t('namn', l)}<small>{t('under', l)}</small></span></a>
@@ -242,8 +243,8 @@ def bygg(l):
                 f'<em>Gå till {namn.lower()} →</em></a></li>')
     start = (f'<section class="startval"><h1>Vad vill du träna idag?</h1></section>'
              '<ul class="sprakvalen">'
-             + val('svenska.html', '🇸🇪', 'Svenska', 'Läs, lyssna och bygg meningar på svenska. Skriv och få texten uppläst.',
-                   ['Läsförståelse', 'Hörförståelse', 'Bygg meningar', 'Säg det med ord', 'Min röst', 'Dagens känsla', 'Skrivstudio'], 'terra')
+             + val('svenska.html', '🇸🇪', 'Svenska', 'Läs, lyssna, lär dig nya ord, bygg meningar, skriv och samtala på svenska.',
+                   [o['namn'] for o in SV_OMRADEN], 'terra')
              + val('engelska.html', '🇬🇧 🇺🇸', 'Engelska', 'Ord med brittiskt och amerikanskt uttal, övningar, vardagsengelska och grammatik.',
                    ['Ordbanken', 'Läsförståelse', 'Hörförståelse', 'Bygg meningar', 'Vardagsengelska', 'Grammatik'], 'bla')
              + '</ul>')
@@ -257,19 +258,31 @@ def bygg(l):
            + ruta('grammatik.html', 'grammatik', 'gram_text', 'lila', f'{len(TIDER)} verbtider') + '</ul>')
     skriv('engelska.html', sida('engelska.html', 'Engelska', eng, l, 'bla', 'engelska.html'))
 
-    # Svenska delen
+    # Svenska delen: övningarna uppdelade efter område, med det didaktiska syftet under (Nikola 2026-12-20).
+    # Min röst och Dagens känsla visas inte för elever just nu; sidorna byggs ändå så att de kan tas fram igen.
     sve = (sti + f'<h1><span aria-hidden="true">🇸🇪</span> Svenska</h1><p class="ingress">{t("sv_text", l)}</p><ul class="delar">'
-           + ruta('svenska-ovningar.html', 'ovningar', 'sv_ova_text', 'aprikos', '14 övningar')
-           + ruta('min-rost.html', 'minrost', 'rost_text', 'terra', t('klar', l))
-           + ruta('dagens-kansla.html', 'kansla', 'kansla_text', 'gul', t('forhands', l))
-           + ruta('skrivstudio.html', 'skriv', 'skriv_text', 'mintgron', t('forhands', l)) + '</ul>')
+           + ''.join(f'<li><a href="{o["fil"]}" style="--m:{FARG[o["farg"]][0]};--d:{FARG[o["farg"]][1]};--l:{FARG[o["farg"]][2]}">'
+                     f'<span class="lekemo" aria-hidden="true">{o["e"]}</span><b>{o["namn"]}</b><span>{o["kort"]}</span>'
+                     f'<em>{len(o["ovn"]) + (1 if o.get("skrivstudio") else 0)} övningar</em></a></li>' for o in SV_OMRADEN) + '</ul>')
     skriv('svenska.html', sida('svenska.html', 'Svenska', sve, l, 'terra', 'svenska.html'))
-
-    # Övningar på svenska (samma kod som de engelska, med svenska texter i sv-data.js)
-    svo = (sti_sv + '<h1>Övningar på svenska</h1><p class="ingress">Välj en övning. Du kan göra om dem hur många gånger du vill. Texterna läses upp av datorns svenska röst.</p>'
-           '<div id="ovlistor"><h2>Ord</h2><ul class="ovningar" id="ovningar"></ul><h2>Meningar och texter</h2><ul class="ovningar" id="ovningar2"></ul>'
-           '<h2>Lyssna</h2><ul class="ovningar" id="ovningar3"></ul></div><div id="ovning" aria-live="polite"></div>')
-    skriv('svenska-ovningar.html', sida('svenska-ovningar.html', 'Övningar på svenska', svo, l, 'aprikos', 'svenska-ovningar.html', ('sv-data.js', 'ovn10.js', 'ova.js'), amne='sv'))
+    for k, o in enumerate(SV_OMRADEN):
+        fore, nasta = (SV_OMRADEN[k - 1] if k else None), (SV_OMRADEN[k + 1] if k + 1 < len(SV_OMRADEN) else None)
+        extra = ''
+        if o.get('skrivstudio'):
+            m_, d_, l_ = FARG['mintgron']
+            extra = (f'<ul class="ovningar"><li><a class="ovlank" href="skrivstudio.html" style="--m:{m_};--d:{d_};--l:{l_}"><b>Skrivstudio</b>'
+                     f'<span>Korta skrivuppgifter med ord och meningsstartare som stöd.</span></a></li></ul>')
+        omr = (f'<p class="sti"><a href="index.html">Start</a> › <a href="svenska.html">Svenska</a></p>'
+               f'<h1><span aria-hidden="true">{o["e"]}</span> {o["namn"]}</h1><p class="ingress">{o["kort"]}</p>'
+               f'<details class="lararinfo didaktik"><summary>Varför tränar vi så här?</summary><p>{o["didaktik"]}</p></details>'
+               f'<div id="ovlistor"><ul class="ovningar" id="ovningar2"></ul>{extra}</div><div id="ovning" aria-live="polite"></div>'
+               '<nav class="bladdra" aria-label="Fler områden">'
+               + (f'<a href="{fore["fil"]}"><small>← Föregående</small>{fore["namn"]}</a>' if fore else '')
+               + (f'<a class="fram" href="{nasta["fil"]}"><small>Nästa →</small>{nasta["namn"]}</a>' if nasta else '') + '</nav>')
+        skriv(o['fil'], sida(o['fil'], o['namn'] + ' – svenska', omr, l, o['farg'], o['fil'], ('sv-data.js', 'ovn10.js', 'ova.js'), amne='sv', omrade=','.join(o['ovn'])))
+    # Gamla adressen till alla svenska övningar skickas vidare till översikten
+    skriv('svenska-ovningar.html', '<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>Språkkompassen</title>'
+          '<meta http-equiv="refresh" content="0; url=svenska.html"></head><body><p><a href="svenska.html">Till svenska</a></p></body></html>\n')
 
     # Ordbanken
     filter_ = (f'<div class="verktyg"><div class="filter" role="group" aria-label="Filter"><button class="on" data-typ="">{t("alla", l)}</button>'

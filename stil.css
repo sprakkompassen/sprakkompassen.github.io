@@ -337,3 +337,8 @@ body.drar .byggsvar{border-color:var(--d);background:#fff}
 .bokstav{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid currentColor;font-weight:700;font-size:15px;opacity:.75}
 .alt.abcd button.ratt .bokstav{background:#6F8F5E;border-color:#6F8F5E;color:#fff;opacity:1}
 .alt.abcd button.fel .bokstav{background:#B5654B;border-color:#B5654B;color:#fff;opacity:1}
+.ovningar a.ovlank{display:flex;flex-direction:column;gap:4px;height:100%;padding:20px 22px;border-radius:22px;background:var(--l);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--m) 40%,#fff);text-decoration:none;color:#2F2B26;box-sizing:border-box}
+.ovningar a.ovlank:hover{transform:translateY(-3px)}
+#ovlistor .ovningar + .ovningar{margin-top:-10px}
+.didaktik{margin:0 0 22px}
+.delar .lekemo{font-size:36px;line-height:1}

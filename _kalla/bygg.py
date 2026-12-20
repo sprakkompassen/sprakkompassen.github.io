@@ -17,17 +17,17 @@ LJUD = os.path.join(ROT, 'ljud')
 e = html.escape
 
 # Organisk färgskala (Nikola 2026-12-13): huvudton, mörk textton (kontrast ≥ 6:1 mot ljus), ljus bakgrund
-FARG = dict(bla=('#5E8AA6', '#3E5C70', '#E8F2F7'),        # Blue Organic (Nikolas färgskala 2026-12-20)
-            mint=('#9DBED1', '#3E5C70', '#E8F2F7'),       # ljusare blå
-            gron=('#5F7F62', '#455C47', '#E6EFE6'),       # Green Organic
-            mintgron=('#93B49A', '#455C47', '#E6EFE6'),   # ljusare grön
-            terra=('#C6625B', '#923933', '#FCEBE8'),      # Red Organic
-            rod=('#E58F84', '#923933', '#FCEBE8'),        # ljusare röd
-            aprikos=('#C6625B', '#923933', '#FCEBE8'),
-            gul=('#F8C772', '#785113', '#FFF4E0'),        # Orange Organic, ljusare
-            lila=('#E0A23F', '#785113', '#FFF4E0'),       # Orange Organic
-            karamell=('#E0A23F', '#785113', '#FFF4E0'),
-            ljuslila=('#9DBED1', '#3E5C70', '#E8F2F7'),
+FARG = dict(bla=('#0B5ED7', '#0A4A9E', '#E3F2FF'),        # Ocean (Nikolas färgskala 2026-12-20, kväll)
+            mint=('#4DA8FF', '#0A4A9E', '#E3F2FF'),       # ljusare blå
+            gron=('#30B155', '#1B5E28', '#EDF7E6'),       # Luigi
+            mintgron=('#79CE67', '#1B5E28', '#EDF7E6'),   # ljusare grön
+            terra=('#B71C1C', '#8E1414', '#FFE5E5'),      # Crimson
+            rod=('#E53935', '#8E1414', '#FFE5E5'),        # ljusare röd
+            aprikos=('#B71C1C', '#8E1414', '#FFE5E5'),
+            gul=('#FBB931', '#8A3F00', '#FFF1DA'),        # Orange Organic, ljusare
+            lila=('#F88F22', '#8A3F00', '#FFF1DA'),       # Orange Organic
+            karamell=('#F88F22', '#8A3F00', '#FFF1DA'),
+            ljuslila=('#4DA8FF', '#0A4A9E', '#E3F2FF'),
             beige=('#C3AE99', '#6D553D', '#F7EFE4'))      # varm beige (lärare)
 # Mörk textton har kontrast minst 6:1 mot den ljusa bakgrunden och mot vitt.
 
@@ -147,12 +147,12 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=(), amne='', omr
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="{upp}bilder/favicon-32.png"><link rel="apple-touch-icon" href="{upp}bilder/ikon-180.png">
-<link rel="manifest" href="{upp}manifest.webmanifest"><meta name="theme-color" content="#5E8AA6">
+<link rel="manifest" href="{upp}manifest.webmanifest"><meta name="theme-color" content="#0B5ED7">
 <meta name="apple-mobile-web-app-title" content="Språkkompassen"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="{upp}stil.css?v={version('stil.css')}">
 <style>:root{{--m:{m};--d:{d};--l:{lj}}}</style></head><body data-lang="{'en' if l else 'sv'}" data-upp="{upp}"{f' data-amne="{amne}"' if amne else ''}{f' data-omrade="{omrade}"' if omrade else ''}>
 <a class="hoppa" href="#innehall">{t('hoppa', l)}</a>
-<div class="rand" aria-hidden="true"><i style="background:#5E8AA6"></i><i style="background:#9DBED1"></i><i style="background:#5F7F62"></i><i style="background:#93B49A"></i><i style="background:#C6625B"></i><i style="background:#E0A23F"></i><i style="background:#F8C772"></i></div>
+<div class="rand" aria-hidden="true"><i style="background:#0B5ED7"></i><i style="background:#4DA8FF"></i><i style="background:#30B155"></i><i style="background:#79CE67"></i><i style="background:#B71C1C"></i><i style="background:#F88F22"></i><i style="background:#FBB931"></i></div>
 <header><div class="wrap topp"><a class="logo" href="index.html"><img class="lm" src="{upp}bilder/kompass-liten.png" alt=""><span>{t('namn', l)}<small>{t('under', l)}</small></span></a>
 {meny}</header>
 <main id="innehall" class="wrap">{innehall}</main>
@@ -237,17 +237,17 @@ def bygg(l):
     def ruta(href, k, tk, farg, em):
         m, dk, lj = FARG[farg]
         return f'<li><a href="{href}" style="--m:{m};--d:{dk};--l:{lj}"><b>{t(k, l)}</b><span>{t(tk, l)}</span><em>{em}</em></a></li>'
-    def val(href, flaggor, namn, text, innehall, farg):
+    def val(href, flaggor, namn, text, innehall, farg, band):
         m, dk, lj = FARG[farg]
-        return (f'<li><a class="sprakval" href="{href}" style="--m:{m};--d:{dk};--l:{lj}"><span class="valflagg" aria-hidden="true">{flaggor}</span>'
+        return (f'<li><a class="sprakval band-{band}" href="{href}" style="--m:{m};--d:{dk};--l:{lj}"><span class="valflagg" aria-hidden="true">{flaggor}</span>'
                 f'<b>{namn}</b><span class="valtext">{text}</span><ul class="valinnehall">' + ''.join(f'<li>{x}</li>' for x in innehall) + '</ul>'
                 f'<em>Gå till {namn.lower()} →</em></a></li>')
     start = (f'<section class="startval"><h1>Vad vill du träna idag?</h1></section>'
              '<ul class="sprakvalen">'
              + val('svenska.html', '🇸🇪', 'Svenska', 'Läs, lyssna, lär dig nya ord, bygg meningar, skriv och samtala på svenska.',
-                   [o['namn'] for o in SV_OMRADEN], 'terra')
+                   [o['namn'] for o in SV_OMRADEN], 'bla', 'se')
              + val('engelska.html', '🇬🇧 🇺🇸', 'Engelska', 'Ord med brittiskt och amerikanskt uttal, övningar, vardagsengelska och grammatik.',
-                   ['Ordbanken', 'Läsförståelse', 'Hörförståelse', 'Bygg meningar', 'Vardagsengelska', 'Grammatik'], 'bla')
+                   ['Ordbanken', 'Läsförståelse', 'Hörförståelse', 'Bygg meningar', 'Vardagsengelska', 'Grammatik'], 'terra', 'en')
              + '</ul>')
     skriv('index.html', sida('index.html', t('start', l), start, l, aktiv='index.html'))
 

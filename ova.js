@@ -122,6 +122,7 @@
   if (window.speechSynthesis) speechSynthesis.getVoices();
 
   function valj(rubrik, alternativ, vid) {
+    if (window.stoppaLjud) window.stoppaLjud();
     lista.hidden = true;
     yta.innerHTML = `<div class="ovkort"><p class="ovq">${esc(rubrik)}</p><div class="alt valj">${alternativ.map((a, i) =>
       `<button data-i="${i}">${a}</button>`).join('')}</div><div class="rad"><button class="knapp ljus" id="tillbaka">← ${L.tillbaka}</button></div></div>`;
@@ -308,6 +309,7 @@
     valj(T2.valjText, texter.map(t => `<span class="nivatagg">${T2.niva} ${t.niva}</span> <span lang="${SPR}">${esc(t.titel)}</span>`), i => textOvning(typ, texter[i]));
   }
   function textOvning(typ, t, redo) {
+    if (window.stoppaLjud) window.stoppaLjud();
     if (typ === 'hor' && !redo && t.nyckelord) return fore(t);
     const namn = (typ === 'las' ? T2.las : T2.hor) + ' · ' + t.titel;
     let poang = 0, besvarade = 0;
@@ -526,11 +528,12 @@
     if (o) starta(o); else ALLA.find(x => x.id === b.dataset.id).starta();
   });
   // Webbläsarens bakåtknapp (och bakåt-svep på mobilen) stänger övningen i stället för att lämna sidan
-  function stang() { if (window.speechSynthesis) speechSynthesis.cancel(); yta.innerHTML = ''; ovtopp.hidden = true; lista.hidden = false; lista.querySelector('button').focus(); }
+  function stang() { if (window.stoppaLjud) window.stoppaLjud(); else if (window.speechSynthesis) speechSynthesis.cancel(); yta.innerHTML = ''; ovtopp.hidden = true; lista.hidden = false; lista.querySelector('button').focus(); }
   function tillbaka() { if (history.state && history.state.ovning) history.back(); else stang(); }
   window.addEventListener('popstate', () => { if (lista.hidden) stang(); });
 
   function starta(ov) {
+    if (window.stoppaLjud) window.stoppaLjud();
     const fr = ov.fragor();
     let i = 0, poang = 0;
     lista.hidden = true;

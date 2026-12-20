@@ -21,9 +21,28 @@
     if (aktiv) { aktiv.disabled = true; aktiv.title = document.body.dataset.lang === 'en' ? 'Recording coming' : 'Inspelning kommer'; }
     klar();
   });
+  // Stoppa allt ljud: inspelningar och uppläsning (talsyntes).
+  window.stoppaLjud = function () {
+    spelare.pause();
+    document.querySelectorAll('audio').forEach(a => a.pause());
+    if (window.speechSynthesis) speechSynthesis.cancel();
+  };
+  // Bara en röst åt gången: när uppläsning startar stannar inspelningen, och tvärtom.
+  if (window.speechSynthesis) {
+    const tala = speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak = function (u) { spelare.pause(); document.querySelectorAll('audio').forEach(a => a.pause()); return tala(u); };
+  }
+  // När man lämnar sidan (länk, bakåt, stänger fliken) tystnar allt.
+  window.addEventListener('pagehide', window.stoppaLjud);
+  window.addEventListener('beforeunload', window.stoppaLjud);
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest('a[href]');
+    if (a && !a.getAttribute('href').startsWith('#')) window.stoppaLjud();
+  }, true);
   window.spelaLjud = function (src, knapp) {
     if (aktiv === knapp && !spelare.paused) { spelare.pause(); return; }
     spelare.pause();
+    if (window.speechSynthesis) speechSynthesis.cancel();
     klar();
     aktiv = knapp || null;
     if (aktiv) aktiv.classList.add('spelar');

@@ -14,7 +14,7 @@ Engelska och svenska i skolan. En version av sajten, med menyer och instruktione
 Allt innehåll finns i `_kalla/innehall.py`. Kör `python3 _kalla/bygg.py`.
 
 ## Lägga in inspelningar
-Lägg filerna i `ljud/` som `<id>-us.m4a` och `<id>-uk.m4a` (id står i `innehall.py` och på sidan För lärare), och bygg om.
+Lägg filerna i `ljud/` som `<id>-us.m4a` och `<id>-uk.m4a` (id står i `innehall.py`), och bygg om.
 En knapp utan fil visas grå ("Inspelning kommer").
 
 Publiceras med GitHub Pages från grenen `main`.

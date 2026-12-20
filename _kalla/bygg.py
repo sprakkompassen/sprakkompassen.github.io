@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from grammatik import TIDER
 from vardag import LEKTIONER
 from svenska import FORHANDS, KANSLA, SKRIV, INSPEL
+from sv_ovn import SV_MENINGAR, SV_LASTEXTER, SV_HORTEXTER, ORDTAVLA
 import math
 from innehall import ORD, TYPER, FRASER, LARARE, MENINGAR, LASTEXTER, HORTEXTER, ORDSTOD, MOTSATSORD, GRADERA, MINIPAR
 
@@ -51,7 +52,7 @@ T = dict(
     fot=('Språkkompassen · Allt du skriver stannar i din egen webbläsare. Ingen inloggning, inget skickas någonstans.',
          'Språkkompassen · Everything you write stays in your own browser. No login, nothing is sent anywhere.'),
     hjalte=('Språkkompassen', 'Språkkompassen'),
-    hjalte_kort=('Träna engelska och svenska i din egen takt: ord, uttal och grammatik på engelska, och verktyg för att skriva och få text uppläst på svenska.',
+    hjalte_kort=('Träna svenska och engelska i din egen takt: läs, lyssna, bygg meningar och lär dig nya ord.',
                  'Practise English and Swedish at your own pace: words, pronunciation and grammar in English, and tools for writing and having text read aloud in Swedish.'),
     hjalte_p=('Här tränar du både engelska och svenska. I den engelska delen övar du ord, uttal, grammatik och vardagsfraser, '
               'och lyssnar på brittiskt och amerikanskt uttal inspelat av våra lärare. I den svenska delen finns verktyg för att '
@@ -59,10 +60,11 @@ T = dict(
               'Here you practise both English and Swedish. In the English part you practise words, pronunciation, grammar and everyday phrases, '
               'and listen to British and American pronunciation recorded by our teachers. In the Swedish part there are tools for writing, '
               'having text read aloud and expressing yourself at your own pace. The instructions are in Swedish and English – switch language with the button at the top.'),
-    eng_text=('Ett ord, två knappar: 🇬🇧 brittiskt och 🇺🇸 amerikanskt uttal.', 'One word, two buttons: 🇬🇧 British and 🇺🇸 American pronunciation.'),
-    sv_text=('Verktyg för att uttrycka dig i skrift, i din egen takt.', 'Tools to express yourself in writing, at your own pace.'),
+    eng_text=('Här tränar du engelska: ord med 🇬🇧 brittiskt och 🇺🇸 amerikanskt uttal, övningar, vardagsengelska och grammatik.', 'One word, two buttons: 🇬🇧 British and 🇺🇸 American pronunciation.'),
+    sv_text=('Här tränar du svenska: läs, lyssna och bygg meningar, och uttryck dig i skrift i din egen takt.', 'Tools to express yourself in writing, at your own pace.'),
     ordbank_text=('Ord med brittiskt och amerikanskt uttal.', 'Words with British and American pronunciation.'),
-    ova_text=('Träna ord, bygg meningar och öva läs- och hörförståelse.', 'Practise words, build sentences, reading and listening.'),
+    sv_ova_text=('Läsförståelse, hörförståelse, bygg meningar och säg det med ord.', ''),
+    ova_text=('Läsförståelse, hörförståelse, bygg meningar och övningar med ord.', 'Practise words, build sentences, reading and listening.'),
     rost_text=('Skriv, så läser datorn upp. Spara egna snabbfraser.', 'Write and the computer reads aloud. Save your own quick phrases.'),
     kansla=('Dagens känsla', 'Feeling of the day'),
     kansla_text=('En lugn incheckning utan ord.', 'A calm check-in without words.'),
@@ -111,7 +113,10 @@ def ljudfil(id_, v):
 
 FILER = ['index.html', 'ordbank.html', 'ovningar.html', 'min-rost.html', 'larare.html']
 
-def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=()):
+STI_EN = '<p class="sti"><a href="index.html">Start</a> › <a href="engelska.html">Engelska</a></p>'
+STI_SV = '<p class="sti"><a href="index.html">Start</a> › <a href="svenska.html">Svenska</a></p>'
+
+def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=(), amne=''):
     """l = 0 svenska (roten), 1 engelska (en/)."""
     upp = '../' if l else ''
     m, d, lj = FARG[farg] if farg else ('#C3AE99', '#6D553D', '#F7F2EA')
@@ -119,30 +124,30 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=()):
     def lank(f, k, c):
         return f'<a href="{f}"{" class=on aria-current=page" if aktiv == f else ""}><i style="background:{FARG[c][0]}"></i>{e(t(k, l))}</a>'
     eng = [('ordbank.html', 'ordbank', 'bla'), ('ovningar.html', 'ovningar', 'mint'), ('vardag.html', 'vardag', 'gron'), ('grammatik.html', 'grammatik', 'lila')]
-    sve = [('min-rost.html', 'minrost', 'terra'), ('dagens-kansla.html', 'kansla', 'gul'), ('skrivstudio.html', 'skriv', 'mintgron'), ('min-inspelning.html', 'inspel', 'ljuslila')]
+    sve = [('svenska-ovningar.html', 'ovningar', 'aprikos'), ('min-rost.html', 'minrost', 'terra'), ('dagens-kansla.html', 'kansla', 'gul'), ('skrivstudio.html', 'skriv', 'mintgron')]
+    # Min inspelning är pausad tills vidare (2026-12-20) och visas inte för elever
     flagg = lambda kod: f'<img class="flagga" src="{upp}flaggor/{kod}.svg" alt="">'
     nav = (f'<a href="index.html"{" class=on aria-current=page" if aktiv == "index.html" else ""}><i style="background:#2F2B26"></i>{t("start", l)}</a>'
-           f'<div class="grupp" role="group" aria-label="{t("engelska", l)}"><span class="gnamn">{flagg("uk")}{flagg("us")} {t("engelska", l)}</span>' + ''.join(lank(*x) for x in eng) + '</div>'
-           f'<div class="grupp" role="group" aria-label="{t("svenska", l)}"><span class="gnamn">{flagg("se")} {t("svenska", l)}</span>' + ''.join(lank(*x) for x in sve) + '</div>'
+           f'<div class="grupp" role="group" aria-label="{t("engelska", l)}"><a class="gnamn{" on" if aktiv == "engelska.html" else ""}" href="engelska.html">{flagg("uk")}{flagg("us")} {t("engelska", l)}</a>' + ''.join(lank(*x) for x in eng) + '</div>'
+           f'<div class="grupp" role="group" aria-label="{t("svenska", l)}"><a class="gnamn{" on" if aktiv == "svenska.html" else ""}" href="svenska.html">{flagg("se")} {t("svenska", l)}</a>' + ''.join(lank(*x) for x in sve) + '</div>'
            + lank('larare.html', 'larare', 'beige'))
     innehall = flaggor(innehall, upp)
     js = ''.join(f'<script src="{upp}{s}?v={version(s)}"></script>' for s in ('sk.js',) + tuple(skript))
     return f'''<!doctype html>
 <html lang="{'en' if l else 'sv'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titel)} – Språkkompassen</title>
-<meta name="description" content="{e(t('hjalte_p', l))}">
-<link rel="alternate" hreflang="{'sv' if l else 'en'}" href="{andra}">
+<meta name="description" content="{e(t('hjalte_kort', l))}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="{upp}bilder/favicon-32.png"><link rel="apple-touch-icon" href="{upp}bilder/ikon-180.png">
 <link rel="manifest" href="{upp}manifest.webmanifest"><meta name="theme-color" content="#587785">
 <meta name="apple-mobile-web-app-title" content="Språkkompassen"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="{upp}stil.css?v={version('stil.css')}">
-<style>:root{{--m:{m};--d:{d};--l:{lj}}}</style></head><body data-lang="{'en' if l else 'sv'}" data-upp="{upp}">
+<style>:root{{--m:{m};--d:{d};--l:{lj}}}</style></head><body data-lang="{'en' if l else 'sv'}" data-upp="{upp}"{f' data-amne="{amne}"' if amne else ''}>
 <a class="hoppa" href="#innehall">{t('hoppa', l)}</a>
 <div class="rand" aria-hidden="true"><i style="background:#7698BD"></i><i style="background:#7EADB5"></i><i style="background:#808D73"></i><i style="background:#A59EC0"></i><i style="background:#C98A74"></i><i style="background:#D6AA63"></i><i style="background:#CD9AA3"></i></div>
 <header><div class="wrap topp"><a class="logo" href="index.html"><img class="lm" src="{upp}bilder/kompass-liten.png" alt=""><span>{t('namn', l)}<small>{t('under', l)}</small></span></a>
-<span class="toppknappar"><a class="sprak" href="{andra}" hreflang="{'sv' if l else 'en'}" lang="{'sv' if l else 'en'}" aria-label="{t('bytlang', l)}"><img class="flagga" src="{upp}flaggor/{'se' if l else 'uk'}.svg" alt=""> <span class="lang">{t('byt', l)}</span><span class="kort">{'SV' if l else 'EN'}</span></a><button class="menyknapp" type="button" aria-expanded="false" aria-controls="meny"><span aria-hidden="true">☰</span> {t('meny', l)}</button></span></div>
+<span class="toppknappar"><button class="menyknapp" type="button" aria-expanded="false" aria-controls="meny"><span aria-hidden="true">☰</span> {t('meny', l)}</button></span></div>
 <nav class="wrap" id="meny" aria-label="{t('meny', l)}">{nav}</nav></header>
 <main id="innehall" class="wrap">{innehall}</main>
 <footer class="wrap"><p>{t('fot', l)}</p></footer>
@@ -201,7 +206,15 @@ def data_js():
         'window.LARARE=' + json.dumps(LARARE, ensure_ascii=False) + ';\n'
         'window.MOTSATSORD=' + json.dumps(MOTSATSORD, ensure_ascii=False) + ';\n'
         'window.GRADERA=' + json.dumps(GRADERA, ensure_ascii=False) + ';\n'
-        'window.MINIPAR=' + json.dumps(MINIPAR, ensure_ascii=False) + ';\n')
+        'window.MINIPAR=' + json.dumps(MINIPAR, ensure_ascii=False) + ';\n'
+        'window.ORDTAVLA=' + json.dumps(ORDTAVLA['en'], ensure_ascii=False) + ';\n')
+    # Svenska delens övningar: samma namn på variablerna, så att ova.js fungerar likadant
+    open(os.path.join(ROT, 'sv-data.js'), 'w', encoding='utf-8').write(
+        '// Byggs av _kalla/bygg.py från _kalla/sv_ovn.py\n'
+        'window.MENINGAR=' + json.dumps(SV_MENINGAR, ensure_ascii=False) + ';\n'
+        'window.LASTEXTER=' + json.dumps(SV_LASTEXTER, ensure_ascii=False) + ';\n'
+        'window.HORTEXTER=' + json.dumps([dict(h, a={'sv': ljudfil('text-' + h['id'], 'sv')} if ljudfil('text-' + h['id'], 'sv') else {}) for h in SV_HORTEXTER], ensure_ascii=False) + ';\n'
+        'window.ORDTAVLA=' + json.dumps(ORDTAVLA['sv'], ensure_ascii=False) + ';\n')
 
 def bygg(l):
     upp = '../' if l else ''
@@ -209,34 +222,54 @@ def bygg(l):
     os.makedirs(ut, exist_ok=True)
     def skriv(fil, txt): open(os.path.join(ut, fil), 'w', encoding='utf-8').write(txt)
     sti = f'<p class="sti"><a href="index.html">{t("start", l)}</a></p>'
+    sti_en = STI_EN; sti_sv = STI_SV
     inspelade = sum(1 for o in ORD for v in ('us', 'uk') if ljudfil(o['id'], v))
 
-    # Startsida
+    # Startsida: två stora val. Allt gränssnitt är på svenska; engelskan finns där den är det man tränar.
     def ruta(href, k, tk, farg, em):
         m, dk, lj = FARG[farg]
-        tag = f'<a href="{href}"' if href else '<div class="snart"'
-        slut = '</a>' if href else '</div>'
-        return f'<li>{tag} style="--m:{m};--d:{dk};--l:{lj}"><b>{t(k, l)}</b><span>{t(tk, l)}</span><em>{em}</em>{slut}</li>'
-    start = (f'<section class="hjalte"><h1 class="dold">{t("hjalte", l)}</h1><p class="hlang">{t("hjalte_p", l)}</p><p class="hkort">{t("hjalte_kort", l)}</p></section>'
-             f'<section class="del"><h2><span class="flaggpar" aria-hidden="true">🇬🇧 🇺🇸</span> {t("engelska", l)}</h2><p class="ingress">{t("eng_text", l)}</p><ul class="delar">'
-             + ruta('ordbank.html', 'ordbank', 'ordbank_text', 'bla', f'{len(ORD)} {t("ord_n", l)}')
-             + ruta('ovningar.html', 'ovningar', 'ova_text', 'mint', '11 ' + ('övningar' if not l else 'exercises'))
-             + ruta('vardag.html', 'vardag', 'vardag_text', 'gron', f'{len(LEKTIONER)} ' + ('lektioner' if not l else 'lessons'))
-             + ruta('grammatik.html', 'grammatik', 'gram_text', 'lila', f'{len(TIDER)} ' + ('verbtider' if not l else 'tenses'))
-             + f'</ul></section><section class="del"><h2><span aria-hidden="true">🇸🇪</span> {t("svenska", l)}</h2><p class="ingress">{t("sv_text", l)}</p><ul class="delar">'
-             + ruta('min-rost.html', 'minrost', 'rost_text', 'terra', t('klar', l))
-             + ruta('dagens-kansla.html', 'kansla', 'kansla_text', 'gul', t('forhands', l))
-             + ruta('skrivstudio.html', 'skriv', 'skriv_text', 'mintgron', t('forhands', l))
-             + ruta('min-inspelning.html', 'inspel', 'inspel_text', 'ljuslila', t('forhands', l))
-             + '</ul></section>')
+        return f'<li><a href="{href}" style="--m:{m};--d:{dk};--l:{lj}"><b>{t(k, l)}</b><span>{t(tk, l)}</span><em>{em}</em></a></li>'
+    def val(href, flaggor, namn, text, innehall, farg):
+        m, dk, lj = FARG[farg]
+        return (f'<li><a class="sprakval" href="{href}" style="--m:{m};--d:{dk};--l:{lj}"><span class="valflagg" aria-hidden="true">{flaggor}</span>'
+                f'<b>{namn}</b><span class="valtext">{text}</span><ul class="valinnehall">' + ''.join(f'<li>{x}</li>' for x in innehall) + '</ul>'
+                f'<em>Gå till {namn.lower()} →</em></a></li>')
+    start = (f'<section class="hjalte startval"><h1>Vad vill du träna idag?</h1><p>Välj svenska eller engelska. Menyer och instruktioner är alltid på svenska.</p></section>'
+             '<ul class="sprakvalen">'
+             + val('svenska.html', '🇸🇪', 'Svenska', 'Läs, lyssna och bygg meningar på svenska. Skriv och få texten uppläst.',
+                   ['Läsförståelse', 'Hörförståelse', 'Bygg meningar', 'Säg det med ord', 'Min röst', 'Dagens känsla', 'Skrivstudio'], 'terra')
+             + val('engelska.html', '🇬🇧 🇺🇸', 'Engelska', 'Ord med brittiskt och amerikanskt uttal, övningar, vardagsengelska och grammatik.',
+                   ['Ordbanken', 'Läsförståelse', 'Hörförståelse', 'Bygg meningar', 'Vardagsengelska', 'Grammatik'], 'bla')
+             + '</ul>')
     skriv('index.html', sida('index.html', t('start', l), start, l, aktiv='index.html'))
+
+    # Engelska delen
+    eng = (sti + f'<h1><span class="flaggpar" aria-hidden="true">🇬🇧 🇺🇸</span> Engelska</h1><p class="ingress">{t("eng_text", l)}</p><ul class="delar">'
+           + ruta('ordbank.html', 'ordbank', 'ordbank_text', 'bla', f'{len(ORD)} {t("ord_n", l)}')
+           + ruta('ovningar.html', 'ovningar', 'ova_text', 'mint', '12 övningar')
+           + ruta('vardag.html', 'vardag', 'vardag_text', 'gron', f'{len(LEKTIONER)} lektioner')
+           + ruta('grammatik.html', 'grammatik', 'gram_text', 'lila', f'{len(TIDER)} verbtider') + '</ul>')
+    skriv('engelska.html', sida('engelska.html', 'Engelska', eng, l, 'bla', 'engelska.html'))
+
+    # Svenska delen
+    sve = (sti + f'<h1><span aria-hidden="true">🇸🇪</span> Svenska</h1><p class="ingress">{t("sv_text", l)}</p><ul class="delar">'
+           + ruta('svenska-ovningar.html', 'ovningar', 'sv_ova_text', 'aprikos', '4 övningar')
+           + ruta('min-rost.html', 'minrost', 'rost_text', 'terra', t('klar', l))
+           + ruta('dagens-kansla.html', 'kansla', 'kansla_text', 'gul', t('forhands', l))
+           + ruta('skrivstudio.html', 'skriv', 'skriv_text', 'mintgron', t('forhands', l)) + '</ul>')
+    skriv('svenska.html', sida('svenska.html', 'Svenska', sve, l, 'terra', 'svenska.html'))
+
+    # Övningar på svenska (samma kod som de engelska, med svenska texter i sv-data.js)
+    svo = (sti_sv + '<h1>Övningar på svenska</h1><p class="ingress">Välj en övning. Du kan göra om dem hur många gånger du vill. Texterna läses upp av datorns svenska röst.</p>'
+           '<div id="ovlistor"><ul class="ovningar" id="ovningar2"></ul></div><div id="ovning" aria-live="polite"></div>')
+    skriv('svenska-ovningar.html', sida('svenska-ovningar.html', 'Övningar på svenska', svo, l, 'aprikos', 'svenska-ovningar.html', ('sv-data.js', 'ova.js'), amne='sv'))
 
     # Ordbanken
     filter_ = (f'<div class="verktyg"><div class="filter" role="group" aria-label="Filter"><button class="on" data-typ="">{t("alla", l)}</button>'
                + ''.join(f'<button data-typ="{k}">{e(v[l])}</button>' for k, v in TYPER.items())
                + f'</div><label class="sokruta"><span class="dold">{t("sok", l)}</span><input id="sokord" type="search" placeholder="{t("sok_ph", l)}"></label></div>')
     skala = ''.join(f'<li><span aria-hidden="true">{emo}</span> {e(namn)}</li>' for emo, namn in NIVAER[l])
-    ob = (sti + f'<h1>{t("ordbank", l)}</h1><p class="ingress">{t("ob_ingress", l)}</p>'
+    ob = (sti_en + f'<h1>{t("ordbank", l)}</h1><p class="ingress">{t("ob_ingress", l)}</p>'
           f'<details class="lararinfo minaord" open><summary>{t("niva_fraga", l)}</summary><p>{t("niva_text", l)}</p><ul class="nivaskala">{skala}</ul>'
           f'<p id="nivasumma" class="liten" aria-live="polite"></p><label class="vaxla"><input type="checkbox" id="baratrana"> {t("bara_trana", l)}</label></details>' + filter_)
     for k, v in TYPER.items():
@@ -246,7 +279,7 @@ def bygg(l):
     skriv('ordbank.html', sida('ordbank.html', t('ordbank', l), ob, l, 'bla', 'ordbank.html'))
 
     # Övningar
-    ov = (sti + f'<h1>{t("ovningar", l)}</h1><p class="ingress">{t("ov_ingress", l)}</p>'
+    ov = (sti_en + f'<h1>Övningar i engelska</h1><p class="ingress">{t("ov_ingress", l)}</p>'
           f'<div id="ovlistor"><h2>{"Ord" if not l else "Words"}</h2><ul class="ovningar" id="ovningar"></ul>'
           f'<h2>{"Meningar och texter" if not l else "Sentences and texts"}</h2><ul class="ovningar" id="ovningar2"></ul>'
           f'<h2>{"Lyssna noga" if not l else "Listen carefully"}</h2><ul class="ovningar" id="ovningar3"></ul></div>'
@@ -255,7 +288,7 @@ def bygg(l):
 
     # Min röst
     if not l:
-        mr = sti + f'''<h1>{t("minrost", l)}</h1><p class="ingress">{t("mr_ingress", l)}</p>
+        mr = sti_sv + f'''<h1>{t("minrost", l)}</h1><p class="ingress">{t("mr_ingress", l)}</p>
 <section class="rostkort">
 <label for="text" class="dold">Det jag vill säga</label>
 <textarea id="text" rows="4" placeholder="Skriv här …" lang="sv"></textarea>
@@ -294,6 +327,10 @@ def bygg(l):
     texttabell = (f'<h2>{"Hörförståelse: hela texter" if not l else "Listening: whole texts"}</h2>'
                   f'<p class="liten">{"Läs hela texten i en inspelning. Texterna står under Övningar › Hörförståelse (Visa texten). Saknas inspelning används datorns röst." if not l else "Read the whole text in one recording. Without a recording the computer voice is used."}</p>'
                   f'<div class="tabell"><table><thead><tr><th>Text</th><th>🇬🇧 {LARARE["uk"]}</th><th>🇺🇸 {LARARE["us"]}</th></tr></thead><tbody>{trad}</tbody></table></div>')
+    svrad = ''.join(f'<tr><td lang="sv">{e(h["titel"])}</td><td><code>text-{h["id"]}-sv.m4a</code> {"✅" if ljudfil("text-" + h["id"], "sv") else "<span class=sakn>–</span>"}</td></tr>' for h in SV_HORTEXTER)
+    texttabell += ('<h2>🇸🇪 Hörförståelse på svenska</h2><p class="liten">Läs hela texten i en inspelning och döp filen enligt tabellen. '
+                   'Texterna står under Svenska › Övningar › Hörförståelse (Visa texten). Saknas inspelning läser datorns svenska röst upp texten.</p>'
+                   f'<div class="tabell"><table><thead><tr><th>Text</th><th>Ljudfil</th></tr></thead><tbody>{svrad}</tbody></table></div>')
     if not l:
         la = sti + f'''<h1>{t("larare", l)}</h1><p class="ingress">{t("la_ingress", l)}</p>
 <ol class="steg">
@@ -335,7 +372,7 @@ def tidslinje(typ, l):
 def bygg_grammatik(l):
     ut = os.path.join(ROT, 'en') if l else ROT
     def skriv(fil, txt): open(os.path.join(ut, fil), 'w', encoding='utf-8').write(txt)
-    sti = f'<p class="sti"><a href="index.html">{t("start", l)}</a></p>'
+    sti = STI_EN
     ingress = ('Engelskans viktigaste verbtider för åk 7–9. Varje sida visar när tiden används, hur den bildas, signalord, exempel och en kort övning.',
                'The most important English tenses for years 7–9. Each page shows when the tense is used, how it is formed, signal words, examples and a short exercise.')[l]
     rutor = ''.join(f'<li><a href="grammatik-{x["id"]}.html" style="--m:{FARG[x["farg"]][0]};--d:{FARG[x["farg"]][1]};--l:{FARG[x["farg"]][2]}">'
@@ -350,7 +387,7 @@ def bygg_grammatik(l):
         nasta = TIDER[i + 1] if i + 1 < len(TIDER) else None
         tab = ''.join(f'<tr><th>{e(tecken)}</th><td lang="en">{e(a)}</td><td lang="en">{e(b)}</td></tr>' for tecken, a, b in x['tabell'])
         ov = json.dumps([[q, alt] for q, alt in x['ovning']], ensure_ascii=False)
-        innehall = (f'<p class="sti"><a href="index.html">{t("start", l)}</a> › <a href="grammatik.html">{t("grammatik", l)}</a></p>'
+        innehall = (f'<p class="sti"><a href="index.html">{t("start", l)}</a> › <a href="engelska.html">Engelska</a> › <a href="grammatik.html">{t("grammatik", l)}</a></p>'
             f'<h1 lang="en">{e(x["namn"])}</h1><p class="ingress">{e(x["sv"][l])}</p>'
             f'<div class="gramgrid"><section class="gramkort"><h2>{H[0]}</h2>{tidslinje(x["tidslinje"], l)}<ul>'
             + ''.join(f'<li>{e(n[l])}</li>' for n in x['nar']) + '</ul></section>'
@@ -400,7 +437,7 @@ def prepbild(scen, prep):
 def bygg_vardag(l):
     ut = os.path.join(ROT, 'en') if l else ROT
     def skriv(fil, txt): open(os.path.join(ut, fil), 'w', encoding='utf-8').write(txt)
-    sti = f'<p class="sti"><a href="index.html">{t("start", l)}</a></p>'
+    sti = STI_EN
     ingress = ('Korta lektioner för att träna engelska i vardagen. Lyssna på dialogen, lär dig fraserna och gör övningarna.',
                'Short lessons to practise everyday English. Listen to the dialogue, learn the phrases and do the exercises.')[l]
     rutor = ''.join(f'<li><a href="vardag-{x["id"]}.html" style="--m:{FARG[x["farg"]][0]};--d:{FARG[x["farg"]][1]};--l:{FARG[x["farg"]][2]}">'
@@ -427,7 +464,7 @@ def bygg_vardag(l):
         dialog = ''.join(f'<li class="replik t{talare.index(namn) % 2}"><button class="lyssna-en" data-text="{e(en_)}" aria-label="{t("lyssna", l)}">▶</button>'
                          f'<span><b class="namn">{e(namn)}</b> <span lang="en">{e(en_)}</span><small lang="sv">{e(sv_)}</small></span></li>' for namn, en_, sv_ in x['dialog'])
         fraser = ''.join(f'<li><button class="lyssna-en" data-text="{e(en_.replace(" – ", ", ").replace("…", ""))}" aria-label="{t("lyssna", l)}">▶</button><span><b lang="en">{e(en_)}</b><small lang="sv">{e(sv_)}</small></span></li>' for en_, sv_ in x['fraser'])
-        innehall = (f'<p class="sti"><a href="index.html">{t("start", l)}</a> › <a href="vardag.html">{t("vardag", l)}</a></p>'
+        innehall = (f'<p class="sti"><a href="index.html">{t("start", l)}</a> › <a href="engelska.html">Engelska</a> › <a href="vardag.html">{t("vardag", l)}</a></p>'
             f'<h1><span aria-hidden="true">{x["emoji"]}</span> {n + 1}. {e(x["namn"][l])}</h1><p class="ingress">{e(x["mal"][l])}</p>'
             f'<div class="gramgrid"><section class="gramkort"><h2>{H[0]}</h2><div class="rad"><button class="knapp" id="spelaalla">{H[1]}</button><button class="knapp ljus" id="stoppa">{H[16]}</button>'
             f'<label class="vaxla"><input type="checkbox" id="visasv" checked> {H[2]}</label></div><ol class="dialog" id="dialog">{dialog}</ol></section>'
@@ -440,7 +477,7 @@ def bygg_vardag(l):
 def bygg_svenska(l):
     ut = os.path.join(ROT, 'en') if l else ROT
     def skriv(fil, txt): open(os.path.join(ut, fil), 'w', encoding='utf-8').write(txt)
-    sti = f'<p class="sti"><a href="index.html">{t("start", l)}</a></p>'
+    sti = STI_SV
     def topp(d, namnnyckel):
         return (sti + f'<p class="forhands">🛠️ {FORHANDS[l]}</p><h1>{t(namnnyckel, l)}</h1><p class="ingress">{e(d["om"][l])}</p>'
                 f'<details class="lararinfo"><summary>{"För lärare: tänk på" if not l else "For teachers: keep in mind"}</summary><ul>'
@@ -474,17 +511,22 @@ def bygg_svenska(l):
                 f'<span id="inspelstatus" class="liten" aria-live="polite"></span></div>'
                 f'<div id="inspelningar"></div><p class="liten">🔒 {L2[4]}</p></section>'
                 f'<section class="gramkort"><h2>{L2[3]}</h2><ul>{forslag}</ul></section>')
-    skriv('min-inspelning.html', sida('min-inspelning.html', t('inspel', l), innehall, l, d['farg'], 'min-inspelning.html', ('svenska.js',)))
+    if False:  # Min inspelning är pausad tills vidare (2026-12-20). Ändra till True för att visa sidan igen.
+     skriv('min-inspelning.html', sida('min-inspelning.html', t('inspel', l), innehall, l, d['farg'], 'min-inspelning.html', ('svenska.js',)))
 
 def main():
     os.makedirs(LJUD, exist_ok=True)
     data_js()
-    bygg(0); bygg(1)
-    bygg_grammatik(0); bygg_grammatik(1)
-    bygg_vardag(0); bygg_vardag(1)
-    bygg_svenska(0); bygg_svenska(1)
+    # Bara en version av sajten, med svenska menyer (2026-12-20). Den gamla engelska versionen i en/ är borttagen;
+    # en/index.html skickar gamla länkar vidare till startsidan.
+    bygg(0); bygg_grammatik(0); bygg_vardag(0); bygg_svenska(0)
+    os.makedirs(os.path.join(ROT, 'en'), exist_ok=True)
+    open(os.path.join(ROT, 'en', 'index.html'), 'w', encoding='utf-8').write(
+        '<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>Språkkompassen</title>'
+        '<meta http-equiv="refresh" content="0; url=../index.html"><link rel="canonical" href="../index.html"></head>'
+        '<body><p><a href="../index.html">Till Språkkompassen</a></p></body></html>\n')
     n = sum(1 for o in ORD for v in ('us', 'uk') if ljudfil(o['id'], v))
-    print(f'Byggt: {len(ORD)} ord, {len(TIDER)} verbtider, {len(LEKTIONER)} lektioner, {n} inspelningar, {len(FRASER)} snabbfraser, {len(FILER)} sidor x 2 språk.')
+    print(f'Byggt: {len(ORD)} ord, {len(TIDER)} verbtider, {len(LEKTIONER)} lektioner, {n} inspelningar, {len(FRASER)} snabbfraser, {len(SV_LASTEXTER)} svenska lästexter, {len(SV_HORTEXTER)} svenska hörtexter.')
 
 if __name__ == '__main__':
     main()

@@ -237,17 +237,17 @@ def bygg(l):
     def ruta(href, k, tk, farg, em):
         m, dk, lj = FARG[farg]
         return f'<li><a href="{href}" style="--m:{m};--d:{dk};--l:{lj}"><b>{t(k, l)}</b><span>{t(tk, l)}</span><em>{em}</em></a></li>'
-    def val(href, flaggor, namn, text, innehall, farg):
+    def val(href, flaggor, namn, text, innehall, farg, band):
         m, dk, lj = FARG[farg]
-        return (f'<li><a class="sprakval" href="{href}" style="--m:{m};--d:{dk};--l:{lj}"><span class="valflagg" aria-hidden="true">{flaggor}</span>'
+        return (f'<li><a class="sprakval band-{band}" href="{href}" style="--m:{m};--d:{dk};--l:{lj}"><span class="valflagg" aria-hidden="true">{flaggor}</span>'
                 f'<b>{namn}</b><span class="valtext">{text}</span><ul class="valinnehall">' + ''.join(f'<li>{x}</li>' for x in innehall) + '</ul>'
                 f'<em>Gå till {namn.lower()} →</em></a></li>')
     start = (f'<section class="startval"><h1>Vad vill du träna idag?</h1></section>'
              '<ul class="sprakvalen">'
              + val('svenska.html', '🇸🇪', 'Svenska', 'Läs, lyssna, lär dig nya ord, bygg meningar, skriv och samtala på svenska.',
-                   [o['namn'] for o in SV_OMRADEN], 'terra')
+                   [o['namn'] for o in SV_OMRADEN], 'bla', 'se')
              + val('engelska.html', '🇬🇧 🇺🇸', 'Engelska', 'Ord med brittiskt och amerikanskt uttal, övningar, vardagsengelska och grammatik.',
-                   ['Ordbanken', 'Läsförståelse', 'Hörförståelse', 'Bygg meningar', 'Vardagsengelska', 'Grammatik'], 'bla')
+                   ['Ordbanken', 'Läsförståelse', 'Hörförståelse', 'Bygg meningar', 'Vardagsengelska', 'Grammatik'], 'terra', 'en')
              + '</ul>')
     skriv('index.html', sida('index.html', t('start', l), start, l, aktiv='index.html'))
 

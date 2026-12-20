@@ -133,6 +133,10 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=(), amne=''):
            f'<div class="grupp" role="group" aria-label="{t("svenska", l)}"><a class="gnamn{" on" if aktiv == "svenska.html" else ""}" href="svenska.html">{flagg("se")} {t("svenska", l)}</a>' + ''.join(lank(*x) for x in sve) + '</div>'
            + lank('larare.html', 'larare', 'beige'))
     innehall = flaggor(innehall, upp)
+    # Startsidan har ingen meny: de två stora valen räcker (Nikola 2026-12-20)
+    meny = '</div>' if fil == 'index.html' else (
+        f'<span class="toppknappar"><button class="menyknapp" type="button" aria-expanded="false" aria-controls="meny"><span aria-hidden="true">☰</span> {t("meny", l)}</button></span></div>'
+        f'<nav class="wrap" id="meny" aria-label="{t("meny", l)}">{nav}</nav>')
     js = ''.join(f'<script src="{upp}{s}?v={version(s)}"></script>' for s in ('sk.js',) + tuple(skript))
     return f'''<!doctype html>
 <html lang="{'en' if l else 'sv'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -148,10 +152,9 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=(), amne=''):
 <a class="hoppa" href="#innehall">{t('hoppa', l)}</a>
 <div class="rand" aria-hidden="true"><i style="background:#7698BD"></i><i style="background:#7EADB5"></i><i style="background:#808D73"></i><i style="background:#A59EC0"></i><i style="background:#C98A74"></i><i style="background:#D6AA63"></i><i style="background:#CD9AA3"></i></div>
 <header><div class="wrap topp"><a class="logo" href="index.html"><img class="lm" src="{upp}bilder/kompass-liten.png" alt=""><span>{t('namn', l)}<small>{t('under', l)}</small></span></a>
-<span class="toppknappar"><button class="menyknapp" type="button" aria-expanded="false" aria-controls="meny"><span aria-hidden="true">☰</span> {t('meny', l)}</button></span></div>
-<nav class="wrap" id="meny" aria-label="{t('meny', l)}">{nav}</nav></header>
+{meny}</header>
 <main id="innehall" class="wrap">{innehall}</main>
-<footer class="wrap"><p>{t('fot', l)}</p></footer>
+<footer class="wrap"><p>{t('fot', l)}{' · <a href="larare.html">För lärare</a>' if fil == 'index.html' else ''}</p></footer>
 {js}
 </body></html>
 '''
@@ -237,7 +240,7 @@ def bygg(l):
         return (f'<li><a class="sprakval" href="{href}" style="--m:{m};--d:{dk};--l:{lj}"><span class="valflagg" aria-hidden="true">{flaggor}</span>'
                 f'<b>{namn}</b><span class="valtext">{text}</span><ul class="valinnehall">' + ''.join(f'<li>{x}</li>' for x in innehall) + '</ul>'
                 f'<em>Gå till {namn.lower()} →</em></a></li>')
-    start = (f'<section class="hjalte startval"><h1>Vad vill du träna idag?</h1><p>Välj svenska eller engelska. Menyer och instruktioner är alltid på svenska.</p></section>'
+    start = (f'<section class="startval"><h1>Vad vill du träna idag?</h1></section>'
              '<ul class="sprakvalen">'
              + val('svenska.html', '🇸🇪', 'Svenska', 'Läs, lyssna och bygg meningar på svenska. Skriv och få texten uppläst.',
                    ['Läsförståelse', 'Hörförståelse', 'Bygg meningar', 'Säg det med ord', 'Min röst', 'Dagens känsla', 'Skrivstudio'], 'terra')

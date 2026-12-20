@@ -132,8 +132,7 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=(), amne='', omr
     flagg = lambda kod: f'<img class="flagga" src="{upp}flaggor/{kod}.svg" alt="">'
     nav = (f'<a href="index.html"{" class=on aria-current=page" if aktiv == "index.html" else ""}><i style="background:#2F2B26"></i>{t("start", l)}</a>'
            f'<div class="grupp" role="group" aria-label="{t("engelska", l)}"><a class="gnamn{" on" if aktiv == "engelska.html" else ""}" href="engelska.html">{flagg("uk")}{flagg("us")} {t("engelska", l)}</a>' + ''.join(lank(*x) for x in eng) + '</div>'
-           f'<div class="grupp" role="group" aria-label="{t("svenska", l)}"><a class="gnamn{" on" if aktiv == "svenska.html" else ""}" href="svenska.html">{flagg("se")} {t("svenska", l)}</a>' + ''.join(lank(*x) for x in sve) + '</div>'
-           + lank('larare.html', 'larare', 'beige'))
+           f'<div class="grupp" role="group" aria-label="{t("svenska", l)}"><a class="gnamn{" on" if aktiv == "svenska.html" else ""}" href="svenska.html">{flagg("se")} {t("svenska", l)}</a>' + ''.join(lank(*x) for x in sve) + '</div>')
     innehall = flaggor(innehall, upp)
     # Startsidan har ingen meny: de två stora valen räcker (Nikola 2026-12-20)
     meny = '</div>' if fil == 'index.html' else (
@@ -156,7 +155,7 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=(), amne='', omr
 <header><div class="wrap topp"><a class="logo" href="index.html"><img class="lm" src="{upp}bilder/kompass-liten.png" alt=""><span>{t('namn', l)}<small>{t('under', l)}</small></span></a>
 {meny}</header>
 <main id="innehall" class="wrap">{innehall}</main>
-<footer class="wrap"><p>{t('fot', l)}{' · <a href="larare.html">För lärare</a>' if fil == 'index.html' else ''}</p></footer>
+<footer class="wrap"><p>{t('fot', l)}</p></footer>
 {js}
 </body></html>
 '''
@@ -370,7 +369,11 @@ def bygg(l):
 </ol>
 <h2>Recordings ({inspelade} of {2 * len(ORD)})</h2>
 <div class="tabell"><table><thead><tr><th>Word</th><th>🇬🇧 {LARARE['uk']} (British)</th><th>🇺🇸 {LARARE['us']} (American)</th></tr></thead><tbody>{rader}</tbody></table></div>{texttabell}'''
-    skriv('larare.html', sida('larare.html', t('larare', l), la, l, 'beige', 'larare.html'))
+    # Lärarsidan är borttagen (2026-12-20): Nikola skapar och lägger in allt innehåll själv.
+    # larare.html skickar gamla länkar vidare till startsidan.
+    skriv('larare.html', '<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>Språkkompassen</title>'
+          '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=index.html"><link rel="canonical" href="index.html"></head>'
+          '<body><p><a href="index.html">Till Språkkompassen</a></p></body></html>\n')
 
 def tidslinje(typ, l):
     """Enkel tidslinje som SVG: förr – nu – framtid, med markering för när verbtiden används."""

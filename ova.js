@@ -498,9 +498,15 @@
     setDra: f => { draFlytta = f; }, resultatHar }) : { ord: [], text: [], lyssna: [] };
   const fyll = (id, ovn) => { const el = document.getElementById(id); if (el) el.innerHTML = ovn.map(kort).join(''); };
   const ALLA = OVNINGAR.concat(ORDOVN, TEXTOVN, LJUDOVN, FLER.ord, FLER.text, FLER.lyssna);
-  fyll('ovningar', (SV ? [] : OVNINGAR.concat(ORDOVN)).concat(FLER.ord));
-  fyll('ovningar2', TEXTOVN.concat(FLER.text));
-  fyll('ovningar3', (SV ? [] : LJUDOVN).concat(FLER.lyssna));
+  const omrade = document.body.dataset.omrade;
+  if (omrade) {
+    // En sida per område (svenska delen): bara de övningar som hör till området
+    fyll('ovningar2', omrade.split(',').map(id => ALLA.find(x => x.id === id)).filter(Boolean));
+  } else {
+    fyll('ovningar', (SV ? [] : OVNINGAR.concat(ORDOVN)).concat(FLER.ord));
+    fyll('ovningar2', TEXTOVN.concat(FLER.text));
+    fyll('ovningar3', (SV ? [] : LJUDOVN).concat(FLER.lyssna));
+  }
   draSlapp(yta);
   // Alltid synlig väg tillbaka till listan medan en övning pågår
   const ovtopp = document.createElement('p');

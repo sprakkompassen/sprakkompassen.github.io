@@ -22,11 +22,11 @@ FARG = dict(bla=('#0B5ED7', '#0A4A9E', '#E3F2FF'),        # Ocean (Nikolas färg
             gron=('#30B155', '#1B5E28', '#EDF7E6'),       # Luigi
             mintgron=('#79CE67', '#1B5E28', '#EDF7E6'),   # ljusare grön
             terra=('#B71C1C', '#8E1414', '#FFE5E5'),      # Crimson
-            rod=('#E53935', '#8E1414', '#FFE5E5'),        # ljusare röd
+            rod=('#FF7A7A', '#8E1414', '#FFE5E5'),        # ljusare röd
             aprikos=('#B71C1C', '#8E1414', '#FFE5E5'),
             gul=('#FBB931', '#8A3F00', '#FFF1DA'),        # Orange Organic, ljusare
             lila=('#F88F22', '#8A3F00', '#FFF1DA'),       # Orange Organic
-            karamell=('#F88F22', '#8A3F00', '#FFF1DA'),
+            karamell=('#EA6113', '#8A3F00', '#FFF1DA'),
             ljuslila=('#4DA8FF', '#0A4A9E', '#E3F2FF'),
             beige=('#C3AE99', '#6D553D', '#F7EFE4'))      # varm beige (lärare)
 # Mörk textton har kontrast minst 6:1 mot den ljusa bakgrunden och mot vitt.
@@ -546,8 +546,19 @@ def main():
         '<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>Språkkompassen</title>'
         '<meta http-equiv="refresh" content="0; url=../index.html"><link rel="canonical" href="../index.html"></head>'
         '<body><p><a href="../index.html">Till Språkkompassen</a></p></body></html>\n')
+    ljusa_nyanser()
     n = sum(1 for o in ORD for v in ('us', 'uk') if ljudfil(o['id'], v))
     print(f'Byggt: {len(ORD)} ord, {len(TIDER)} verbtider, {len(LEKTIONER)} lektioner, {n} inspelningar, {len(FRASER)} snabbfraser, {len(SV_LASTEXTER)} svenska lästexter, {len(SV_HORTEXTER)} svenska hörtexter.')
+
+# Mellannyans ur Nikolas skalor (Luigi, Sunset, Ocean, Crimson) till kanter och accenter: --s läggs bredvid --l.
+MELLAN = {'#EDF7E6': '#C2DD6C', '#FFF1DA': '#FFE3B3', '#E3F2FF': '#B3D9FF', '#FFE5E5': '#FF7A7A'}
+def ljusa_nyanser():
+    import glob, re
+    ut = os.environ.get('SK_UT', ROT)
+    for f in glob.glob(os.path.join(ut, '*.html')):
+        txt = open(f, encoding='utf-8').read()
+        ny = re.sub(r'--l:(#[0-9A-Fa-f]{6})(?!;--s)', lambda x: x.group(0) + (f';--s:{MELLAN[x.group(1).upper()]}' if x.group(1).upper() in MELLAN else ''), txt)
+        if ny != txt: open(f, 'w', encoding='utf-8').write(ny)
 
 if __name__ == '__main__':
     main()

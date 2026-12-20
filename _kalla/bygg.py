@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from grammatik import TIDER
 from vardag import LEKTIONER
 from svenska import FORHANDS, KANSLA, SKRIV, INSPEL
+from uppgifter import upp as uppgifter
 from sv_ovn import SV_MENINGAR, SV_LASTEXTER, SV_HORTEXTER, ORDTAVLA
 import math
 from innehall import ORD, TYPER, FRASER, LARARE, MENINGAR, LASTEXTER, HORTEXTER, ORDSTOD, MOTSATSORD, GRADERA, MINIPAR
@@ -63,8 +64,8 @@ T = dict(
     eng_text=('Här tränar du engelska: ord med 🇬🇧 brittiskt och 🇺🇸 amerikanskt uttal, övningar, vardagsengelska och grammatik.', 'One word, two buttons: 🇬🇧 British and 🇺🇸 American pronunciation.'),
     sv_text=('Här tränar du svenska: läs, lyssna och bygg meningar, och uttryck dig i skrift i din egen takt.', 'Tools to express yourself in writing, at your own pace.'),
     ordbank_text=('Ord med brittiskt och amerikanskt uttal.', 'Words with British and American pronunciation.'),
-    sv_ova_text=('Läsförståelse, hörförståelse, bygg meningar och säg det med ord.', ''),
-    ova_text=('Läsförståelse, hörförståelse, bygg meningar och övningar med ord.', 'Practise words, build sentences, reading and listening.'),
+    sv_ova_text=('Läs- och hörförståelse, bygg meningar, bild och ord, lucktext, dialog och mycket mer, i tre nivåer.', ''),
+    ova_text=('Läs- och hörförståelse, bygg meningar, bild och ord, lucktext, dialog och mycket mer, i tre nivåer.', 'Practise words, build sentences, reading and listening.'),
     rost_text=('Skriv, så läser datorn upp. Spara egna snabbfraser.', 'Write and the computer reads aloud. Save your own quick phrases.'),
     kansla=('Dagens känsla', 'Feeling of the day'),
     kansla_text=('En lugn incheckning utan ord.', 'A calm check-in without words.'),
@@ -207,14 +208,16 @@ def data_js():
         'window.MOTSATSORD=' + json.dumps(MOTSATSORD, ensure_ascii=False) + ';\n'
         'window.GRADERA=' + json.dumps(GRADERA, ensure_ascii=False) + ';\n'
         'window.MINIPAR=' + json.dumps(MINIPAR, ensure_ascii=False) + ';\n'
-        'window.ORDTAVLA=' + json.dumps(ORDTAVLA['en'], ensure_ascii=False) + ';\n')
+        'window.ORDTAVLA=' + json.dumps(ORDTAVLA['en'], ensure_ascii=False) + ';\n'
+        'window.UPP=' + json.dumps(uppgifter('en'), ensure_ascii=False) + ';\n')
     # Svenska delens övningar: samma namn på variablerna, så att ova.js fungerar likadant
     open(os.path.join(ROT, 'sv-data.js'), 'w', encoding='utf-8').write(
         '// Byggs av _kalla/bygg.py från _kalla/sv_ovn.py\n'
         'window.MENINGAR=' + json.dumps(SV_MENINGAR, ensure_ascii=False) + ';\n'
         'window.LASTEXTER=' + json.dumps(SV_LASTEXTER, ensure_ascii=False) + ';\n'
         'window.HORTEXTER=' + json.dumps([dict(h, a={'sv': ljudfil('text-' + h['id'], 'sv')} if ljudfil('text-' + h['id'], 'sv') else {}) for h in SV_HORTEXTER], ensure_ascii=False) + ';\n'
-        'window.ORDTAVLA=' + json.dumps(ORDTAVLA['sv'], ensure_ascii=False) + ';\n')
+        'window.ORDTAVLA=' + json.dumps(ORDTAVLA['sv'], ensure_ascii=False) + ';\n'
+        'window.UPP=' + json.dumps(uppgifter('sv'), ensure_ascii=False) + ';\n')
 
 def bygg(l):
     upp = '../' if l else ''
@@ -246,14 +249,14 @@ def bygg(l):
     # Engelska delen
     eng = (sti + f'<h1><span class="flaggpar" aria-hidden="true">🇬🇧 🇺🇸</span> Engelska</h1><p class="ingress">{t("eng_text", l)}</p><ul class="delar">'
            + ruta('ordbank.html', 'ordbank', 'ordbank_text', 'bla', f'{len(ORD)} {t("ord_n", l)}')
-           + ruta('ovningar.html', 'ovningar', 'ova_text', 'mint', '12 övningar')
+           + ruta('ovningar.html', 'ovningar', 'ova_text', 'mint', '22 övningar')
            + ruta('vardag.html', 'vardag', 'vardag_text', 'gron', f'{len(LEKTIONER)} lektioner')
            + ruta('grammatik.html', 'grammatik', 'gram_text', 'lila', f'{len(TIDER)} verbtider') + '</ul>')
     skriv('engelska.html', sida('engelska.html', 'Engelska', eng, l, 'bla', 'engelska.html'))
 
     # Svenska delen
     sve = (sti + f'<h1><span aria-hidden="true">🇸🇪</span> Svenska</h1><p class="ingress">{t("sv_text", l)}</p><ul class="delar">'
-           + ruta('svenska-ovningar.html', 'ovningar', 'sv_ova_text', 'aprikos', '4 övningar')
+           + ruta('svenska-ovningar.html', 'ovningar', 'sv_ova_text', 'aprikos', '14 övningar')
            + ruta('min-rost.html', 'minrost', 'rost_text', 'terra', t('klar', l))
            + ruta('dagens-kansla.html', 'kansla', 'kansla_text', 'gul', t('forhands', l))
            + ruta('skrivstudio.html', 'skriv', 'skriv_text', 'mintgron', t('forhands', l)) + '</ul>')
@@ -261,8 +264,9 @@ def bygg(l):
 
     # Övningar på svenska (samma kod som de engelska, med svenska texter i sv-data.js)
     svo = (sti_sv + '<h1>Övningar på svenska</h1><p class="ingress">Välj en övning. Du kan göra om dem hur många gånger du vill. Texterna läses upp av datorns svenska röst.</p>'
-           '<div id="ovlistor"><ul class="ovningar" id="ovningar2"></ul></div><div id="ovning" aria-live="polite"></div>')
-    skriv('svenska-ovningar.html', sida('svenska-ovningar.html', 'Övningar på svenska', svo, l, 'aprikos', 'svenska-ovningar.html', ('sv-data.js', 'ova.js'), amne='sv'))
+           '<div id="ovlistor"><h2>Ord</h2><ul class="ovningar" id="ovningar"></ul><h2>Meningar och texter</h2><ul class="ovningar" id="ovningar2"></ul>'
+           '<h2>Lyssna</h2><ul class="ovningar" id="ovningar3"></ul></div><div id="ovning" aria-live="polite"></div>')
+    skriv('svenska-ovningar.html', sida('svenska-ovningar.html', 'Övningar på svenska', svo, l, 'aprikos', 'svenska-ovningar.html', ('sv-data.js', 'ovn10.js', 'ova.js'), amne='sv'))
 
     # Ordbanken
     filter_ = (f'<div class="verktyg"><div class="filter" role="group" aria-label="Filter"><button class="on" data-typ="">{t("alla", l)}</button>'
@@ -284,7 +288,7 @@ def bygg(l):
           f'<h2>{"Meningar och texter" if not l else "Sentences and texts"}</h2><ul class="ovningar" id="ovningar2"></ul>'
           f'<h2>{"Lyssna noga" if not l else "Listen carefully"}</h2><ul class="ovningar" id="ovningar3"></ul></div>'
           '<div id="ovning" aria-live="polite"></div>')
-    skriv('ovningar.html', sida('ovningar.html', t('ovningar', l), ov, l, 'mint', 'ovningar.html', ('ord-data.js', 'ova.js')))
+    skriv('ovningar.html', sida('ovningar.html', t('ovningar', l), ov, l, 'mint', 'ovningar.html', ('ord-data.js', 'ovn10.js', 'ova.js')))
 
     # Min röst
     if not l:

@@ -17,18 +17,19 @@ LJUD = os.path.join(ROT, 'ljud')
 e = html.escape
 
 # Organisk färgskala (Nikola 2026-12-13): huvudton, mörk textton (kontrast ≥ 6:1 mot ljus), ljus bakgrund
-FARG = dict(bla=('#7698BD', '#3A5D83', '#E8F2FA'),        # himmelsblå
-            mint=('#7EADB5', '#3A636B', '#E6F6F4'),       # turkos
-            gron=('#808D73', '#555E4B', '#EAF4EA'),       # sagegrön
-            lila=('#A59EC0', '#594F80', '#EFEAF9'),       # lavendel
-            terra=('#C98A74', '#894730', '#FDEBE7'),      # terrakotta
-            gul=('#D6AA63', '#7B561B', '#FFF6E3'),        # sandgul
-            rod=('#CD9AA3', '#8D414E', '#FCEEF1'),        # puderrosa
-            beige=('#C3AE99', '#6D553D', '#F7EFE4'),      # varm beige
-            aprikos=('#E0A195', '#9C3927', '#FFECE4'),    # aprikos
-            mintgron=('#B1C2B8', '#4A6254', '#EDF7F0'),   # mintgrön
-            ljuslila=('#C5BBC4', '#655463', '#F3EEF5'),   # ljus lila
-            karamell=('#D0C0AE', '#6C553B', '#F9EFE3'))   # karamell
+FARG = dict(bla=('#5E8AA6', '#3E5C70', '#E8F2F7'),        # Blue Organic (Nikolas färgskala 2026-12-20)
+            mint=('#9DBED1', '#3E5C70', '#E8F2F7'),       # ljusare blå
+            gron=('#5F7F62', '#455C47', '#E6EFE6'),       # Green Organic
+            mintgron=('#93B49A', '#455C47', '#E6EFE6'),   # ljusare grön
+            terra=('#C6625B', '#923933', '#FCEBE8'),      # Red Organic
+            rod=('#E58F84', '#923933', '#FCEBE8'),        # ljusare röd
+            aprikos=('#C6625B', '#923933', '#FCEBE8'),
+            gul=('#F8C772', '#785113', '#FFF4E0'),        # Orange Organic, ljusare
+            lila=('#E0A23F', '#785113', '#FFF4E0'),       # Orange Organic
+            karamell=('#E0A23F', '#785113', '#FFF4E0'),
+            ljuslila=('#9DBED1', '#3E5C70', '#E8F2F7'),
+            beige=('#C3AE99', '#6D553D', '#F7EFE4'))      # varm beige (lärare)
+# Mörk textton har kontrast minst 6:1 mot den ljusa bakgrunden och mot vitt.
 
 # Texter: (svenska, engelska)
 T = dict(
@@ -146,12 +147,12 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=(), amne='', omr
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="{upp}bilder/favicon-32.png"><link rel="apple-touch-icon" href="{upp}bilder/ikon-180.png">
-<link rel="manifest" href="{upp}manifest.webmanifest"><meta name="theme-color" content="#587785">
+<link rel="manifest" href="{upp}manifest.webmanifest"><meta name="theme-color" content="#5E8AA6">
 <meta name="apple-mobile-web-app-title" content="Språkkompassen"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="{upp}stil.css?v={version('stil.css')}">
 <style>:root{{--m:{m};--d:{d};--l:{lj}}}</style></head><body data-lang="{'en' if l else 'sv'}" data-upp="{upp}"{f' data-amne="{amne}"' if amne else ''}{f' data-omrade="{omrade}"' if omrade else ''}>
 <a class="hoppa" href="#innehall">{t('hoppa', l)}</a>
-<div class="rand" aria-hidden="true"><i style="background:#7698BD"></i><i style="background:#7EADB5"></i><i style="background:#808D73"></i><i style="background:#A59EC0"></i><i style="background:#C98A74"></i><i style="background:#D6AA63"></i><i style="background:#CD9AA3"></i></div>
+<div class="rand" aria-hidden="true"><i style="background:#5E8AA6"></i><i style="background:#9DBED1"></i><i style="background:#5F7F62"></i><i style="background:#93B49A"></i><i style="background:#C6625B"></i><i style="background:#E0A23F"></i><i style="background:#F8C772"></i></div>
 <header><div class="wrap topp"><a class="logo" href="index.html"><img class="lm" src="{upp}bilder/kompass-liten.png" alt=""><span>{t('namn', l)}<small>{t('under', l)}</small></span></a>
 {meny}</header>
 <main id="innehall" class="wrap">{innehall}</main>

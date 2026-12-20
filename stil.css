@@ -258,3 +258,30 @@ nav#meny .gnamn .flagga{height:11px}
 @media(max-width:400px){.wrap{padding-left:14px;padding-right:14px}.logo{font-size:17px;gap:6px}.logo .lm{width:32px;height:32px}header .wrap:first-child{gap:6px}.sprak{padding:7px 9px}.menyknapp{padding:7px 12px}}
 @media(max-width:560px){.bladdra a{max-width:100%;flex:1 1 100%}.bladdra a.fram{text-align:left}}
 .ovtopp{margin:0 0 12px}.tillbakalank{border:0;background:none;padding:6px 0;font:inherit;font-weight:600;font-size:15px;color:var(--d);cursor:pointer}.tillbakalank:hover{text-decoration:underline}
+/* Startsidan: två stora val (2026-12-20) */
+.startval h1{font-size:clamp(28px,4vw,40px);margin:0 0 6px}
+.sprakvalen{list-style:none;padding:0;margin:0 0 36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.sprakval{display:flex;flex-direction:column;gap:10px;height:100%;padding:30px 30px 24px;border-radius:32px;background:var(--l);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--m) 55%,#fff);text-decoration:none;color:#2F2B26;transition:transform .15s}
+.sprakval:hover,.sprakval:focus-visible{transform:translateY(-4px)}
+.sprakval .valflagg .flagga{height:42px;width:auto;border-radius:6px;box-shadow:0 1px 3px #0003;margin-right:8px}
+.sprakval b{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:40px;color:var(--d);line-height:1.1}
+.sprakval .valtext{font-size:17px;color:#4A433C}
+.valinnehall{list-style:none;padding:0;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px}
+.valinnehall li{background:#fffc;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;color:var(--d)}
+.sprakval em{margin-top:auto;font-style:normal;font-weight:700;font-size:16px;color:var(--d)}
+nav#meny a.gnamn{text-decoration:none;border-radius:999px;padding:2px 6px}
+nav#meny a.gnamn:hover,nav#meny a.gnamn.on{background:#2F2B26;color:#fff}
+@media(max-width:560px){.sprakval{padding:22px 20px 18px;border-radius:24px}.sprakval b{font-size:32px}.sprakval .valflagg .flagga{height:32px}}
+/* Dra och släpp */
+[data-zon] .bricka{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.bricka.spoke{position:fixed;z-index:50;pointer-events:none;margin:0;cursor:grabbing;box-shadow:0 10px 24px #0003;transform:rotate(-2deg) scale(1.06);background:#fff}
+.bricka.dras{opacity:.3}
+.plats{display:inline-block;height:44px;border-radius:12px;border:2px dashed var(--d);background:#fff8}
+body.drar{cursor:grabbing;user-select:none;-webkit-user-select:none}
+body.drar .byggsvar{border-color:var(--d);background:#fff}
+.drahjalp{margin-top:8px}
+.byggsvar.meddelande{min-height:76px;font-size:20px}
+.ordtavla{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:16px 0;padding:14px;border-radius:18px;background:#FCF9F4}
+.tgrupp h3{font-size:15px;text-transform:uppercase;letter-spacing:.4px;color:#6B6258;margin:0 0 8px}
+.ordtavla .bricka{font-size:17px;padding:8px 12px}
+.egetord input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid #0000002a;margin-left:6px;max-width:180px}

@@ -3,6 +3,10 @@
   const ORD = window.ORD || [];
   const en = document.body.dataset.lang === 'en';
   const upp = document.body.dataset.upp || '';
+  // Svenska delen (svenska-ovningar.html) använder samma övningar med svenska texter och svensk röst
+  const SV = document.body.dataset.amne === 'sv';
+  const SPR = SV ? 'sv' : 'en';
+  let draFlytta = null; // sätts av den övning som visas: (frånZon, frånIndex, tillZon, tillIndex)
   const L = en ? {
     fraga: 'Question', av: 'of', ratt: 'Correct!', fel: 'Not quite. The answer is', nasta: 'Next', igen: 'Play again', tillbaka: 'All exercises',
     resultat: (r, n) => `You got ${r} of ${n} right.`, spela: '▶ Play again', us: 'American', uk: 'British',
@@ -60,12 +64,12 @@
     lyssna: '▶ Listen', langsamt: '🐢 Slowly', datorrost: 'Computer voice', visaText: 'Show the text', klar: 'Done!',
     rattSvar: 'Correct answer:', fragor: 'Questions'
   } : {
-    bygg: 'Bygg meningar', byggText: 'Sätt de engelska orden i rätt ordning.',
+    bygg: 'Bygg meningar', byggText: SV ? 'Dra orden till rätt plats så att det blir en mening.' : 'Dra de engelska orden till rätt plats.',
     las: 'Läsförståelse', lasText: 'Läs en kort text och svara på fyra frågor.',
     hor: 'Hörförståelse', horText: 'Lyssna på en text och svara på fyra frågor.',
     niva: 'Nivå', valjNiva: 'Välj nivå', valjText: 'Välj en text',
     nivaNamn: ['', 'Nivå 1 – korta meningar', 'Nivå 2 – längre meningar', 'Nivå 3 – utmanande meningar'],
-    oversatt: 'Bygg meningen på engelska:', kontrollera: 'Kontrollera', angra: 'Börja om', mening: 'Mening',
+    oversatt: SV ? 'Dra orden till rätt plats. Bilden ger en ledtråd.' : 'Bygg meningen på engelska:', drahjalp: 'Dra ett ord till raden, eller tryck på det. Du kan dra orden för att byta plats.', kontrollera: 'Kontrollera', angra: 'Börja om', mening: 'Mening',
     lyssna: '▶ Lyssna', langsamt: '🐢 Långsamt', datorrost: 'Datorröst', visaText: 'Visa texten', klar: 'Klart!',
     rattSvar: 'Rätt svar:', fragor: 'Frågor'
   };
@@ -95,14 +99,21 @@
   };
   const LARARE = window.LARARE || { uk: 'UK', us: 'US' };
   const flagg = v => `<img class="flagga" src="${upp}flaggor/${v}.svg" alt="">`;
-  // Engelsk talsyntes, brittisk röst i första hand
+  // Talsyntes: brittisk röst i engelska delen, svensk (helst kvinnlig) röst i svenska delen
+  function rost() {
+    const r = speechSynthesis.getVoices();
+    if (SV) {
+      const sv = r.filter(x => /^sv/i.test(x.lang));
+      return sv.find(x => /sofie|hedvig|alva|klara|google svenska|female|kvinn/i.test(x.name)) || sv[0];
+    }
+    return r.find(x => /^en[-_]GB/i.test(x.lang)) || r.find(x => /^en/i.test(x.lang));
+  }
   function tala(text, fart) {
     if (!window.speechSynthesis) return;
     speechSynthesis.cancel();
-    const r = speechSynthesis.getVoices();
-    const v = r.find(x => /^en[-_]GB/i.test(x.lang)) || r.find(x => /^en/i.test(x.lang));
+    const v = rost();
     (text.match(/[^.!?]+[.!?"]*/g) || [text]).forEach(del => {
-      const u = new SpeechSynthesisUtterance(del.trim()); u.lang = v ? v.lang : 'en-GB'; if (v) u.voice = v; u.rate = fart || 0.9;
+      const u = new SpeechSynthesisUtterance(del.trim()); u.lang = v ? v.lang : (SV ? 'sv-SE' : 'en-GB'); if (v) u.voice = v; u.rate = fart || 0.9;
       speechSynthesis.speak(u);
     });
   }
@@ -129,13 +140,16 @@
     function visa() {
       const [eng, sv] = fr[i];
       const ord = eng.split(' ');
+      // Svenska delen: bild som ledtråd och en knapp för att höra meningen. Engelska delen: den svenska översättningen.
+      const ledtrad = SV ? `<p class="stor" aria-hidden="true">${esc(sv)}</p><p><button class="knapp ljus" id="horm">🔊 Hör meningen</button></p>`
+                         : `<p class="stor mening-sv" lang="sv">${esc(sv)}</p>`;
       let pool = blanda(ord.map((o, k) => ({ o, k })));
       if (pool.every((p, k) => p.k === k) && ord.length > 1) pool.reverse();
       let svar = [];
       yta.innerHTML = `<div class="ovkort"><p class="ovnr">${esc(namn)} · ${T2.mening} ${i + 1} ${L.av} ${fr.length}</p>
-        <p class="ovq">${T2.oversatt}</p><p class="stor mening-sv" lang="sv">${esc(sv)}</p>
-        <div class="byggsvar" id="byggsvar" lang="en" aria-label="Ditt svar"></div>
-        <div class="byggpool" id="byggpool" lang="en"></div>
+        <p class="ovq">${T2.oversatt}</p>${ledtrad}
+        <div class="byggsvar" id="byggsvar" data-zon="svar" lang="${SPR}" aria-label="Ditt svar"></div>
+        <div class="byggpool" id="byggpool" data-zon="pool" lang="${SPR}"></div><p class="liten drahjalp">${T2.drahjalp}</p>
         <div class="rad"><button class="knapp" id="kontrollera" disabled>${T2.kontrollera}</button><button class="knapp ljus" id="angra">${T2.angra}</button></div>
         <div class="svar" id="svar"></div></div>`;
       const svarEl = document.getElementById('byggsvar'), poolEl = document.getElementById('byggpool'), kontr = document.getElementById('kontrollera');
@@ -147,6 +161,8 @@
         poolEl.querySelectorAll('.bricka').forEach(b => b.onclick = () => { svar.push(pool.splice(+b.dataset.n, 1)[0]); rita(); (poolEl.querySelector('.bricka') || kontr).focus(); });
       }
       rita();
+      draFlytta = (fz, fn, tz, ti) => { const fran = fz === 'svar' ? svar : pool, till = tz === 'svar' ? svar : pool; till.splice(ti, 0, fran.splice(fn, 1)[0]); rita(); };
+      const hm = document.getElementById('horm'); if (hm) hm.onclick = () => tala(eng, 0.85);
       document.getElementById('angra').onclick = () => { pool = pool.concat(svar); svar = []; rita(); };
       kontr.onclick = () => {
         const ratt = svar.map(p => p.o).join(' ') === eng;
@@ -154,7 +170,7 @@
         svarEl.classList.add(ratt ? 'ratt' : 'fel');
         svarEl.querySelectorAll('button').forEach(b => b.disabled = true);
         document.querySelector('.ovkort .rad').hidden = true;
-        document.getElementById('svar').innerHTML = `<p><strong>${ratt ? L.ratt : T2.rattSvar}</strong>${ratt ? '' : ` <span lang="en">${esc(eng)}</span>`}</p>
+        document.getElementById('svar').innerHTML = `<p><strong>${ratt ? L.ratt : T2.rattSvar}</strong>${ratt ? '' : ` <span lang="${SPR}">${esc(eng)}</span>`}</p>
           <div class="rad"><button class="knapp ljus" id="lyssnam">${T2.lyssna}</button><button class="knapp" id="nasta">${L.nasta} →</button></div>`;
         document.getElementById('lyssnam').onclick = () => tala(eng);
         const n = document.getElementById('nasta'); n.focus();
@@ -163,6 +179,107 @@
     }
     lista.hidden = true;
     visa();
+  }
+
+  // ---------- Dra och släpp ----------
+  // Fungerar med mus, pekskärm (Chromebook, mobil, surfplatta) och penna. Ett tryck utan att dra gör som förut,
+  // så tangentbord och skärmläsare fungerar också. Zoner märks med data-zon, brickor med class="bricka" och data-n.
+  function draSlapp(rot) {
+    let d = null, slapptes = 0;
+    rot.addEventListener('pointerdown', ev => {
+      const b = ev.target.closest('.bricka');
+      if (!b || b.disabled || ev.button > 0 || !b.closest('[data-zon]') || !draFlytta) return;
+      d = { b, zon: b.closest('[data-zon]'), n: +b.dataset.n, x: ev.clientX, y: ev.clientY, igang: false, id: ev.pointerId };
+    });
+    function stad() {
+      if (d && d.igang) { d.spoke.remove(); d.plats.remove(); d.b.classList.remove('dras'); document.body.classList.remove('drar'); }
+      d = null;
+    }
+    window.addEventListener('pointermove', ev => {
+      if (!d || ev.pointerId !== d.id) return;
+      if (!d.igang) {
+        if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 8) return;
+        d.igang = true;
+        const r = d.b.getBoundingClientRect();
+        d.dx = d.x - r.left; d.dy = d.y - r.top;
+        d.spoke = d.b.cloneNode(true); d.spoke.classList.add('spoke'); d.spoke.removeAttribute('id'); d.spoke.style.width = r.width + 'px';
+        document.body.appendChild(d.spoke);
+        d.b.classList.add('dras'); document.body.classList.add('drar');
+        d.plats = document.createElement('span'); d.plats.className = 'plats'; d.plats.style.width = r.width + 'px'; d.plats.setAttribute('aria-hidden', 'true');
+      }
+      ev.preventDefault();
+      d.spoke.style.left = (ev.clientX - d.dx) + 'px'; d.spoke.style.top = (ev.clientY - d.dy) + 'px';
+      const under = document.elementFromPoint(ev.clientX, ev.clientY);
+      const zon = under && under.closest('[data-zon]');
+      if (!zon || !rot.contains(zon)) { d.plats.remove(); d.mal = null; return; }
+      if (zon.dataset.zon === 'tavla') { d.plats.remove(); d.mal = { zon, i: 0 }; return; }
+      const brickor = [...zon.querySelectorAll('.bricka')].filter(x => x !== d.b);
+      let i = brickor.length;
+      for (let k = 0; k < brickor.length; k++) {
+        const r = brickor[k].getBoundingClientRect();
+        if (ev.clientY < r.top || (ev.clientY <= r.bottom && ev.clientX < r.left + r.width / 2)) { i = k; break; }
+      }
+      d.mal = { zon, i };
+      const fore = brickor[i];
+      if (fore) { if (d.plats.nextSibling !== fore) fore.before(d.plats); }
+      else if (zon.lastElementChild !== d.plats) { zon.querySelectorAll('.tomt').forEach(x => x.remove()); zon.appendChild(d.plats); }
+    }, { passive: false });
+    window.addEventListener('pointerup', ev => {
+      if (!d || ev.pointerId !== d.id) return;
+      const var_igang = d.igang, mal = d.mal, fran = d.zon.dataset.zon, n = d.n;
+      stad();
+      if (!var_igang) return;
+      slapptes = Date.now();
+      if (mal && draFlytta) draFlytta(fran, n, mal.zon.dataset.zon, mal.i);
+    });
+    window.addEventListener('pointercancel', stad);
+    // Klicket som kommer efter ett släpp ska inte räknas som ett tryck
+    rot.addEventListener('click', ev => { if (Date.now() - slapptes < 250) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+  }
+
+  // ---------- Säg det med ord: fri ordtavla ----------
+  function tavla() {
+    const grupper = window.ORDTAVLA;
+    const alla = grupper.flatMap(([, ord]) => ord);
+    let rad = [];
+    lista.hidden = true;
+    const LT = { rubrik: 'Säg det med ord', fraga: 'Dra orden till raden, eller tryck på dem. Dra för att byta plats. Tryck på ett ord i raden för att ta bort det.',
+                 las: '🔊 Läs upp', stort: '⛶ Visa stort', rensa: 'Rensa', eget: 'Eget ord', lagg: '+ Lägg till', stang: 'Stäng', tom: 'Din mening hamnar här …' };
+    yta.innerHTML = `<div class="ovkort bred"><p class="ovnr">${LT.rubrik}</p><p class="ovq">${LT.fraga}</p>
+      <div class="byggsvar meddelande" id="byggsvar" data-zon="svar" lang="${SPR}" aria-label="Din mening" aria-live="polite"></div>
+      <div class="rad"><button class="knapp" id="tlas">${LT.las}</button><button class="knapp ljus" id="tstor">${LT.stort}</button><button class="knapp ljus" id="trensa">${LT.rensa}</button></div>
+      <div class="ordtavla" data-zon="tavla" lang="${SPR}">${grupper.map(([namn, ord], g) => {
+        const start = grupper.slice(0, g).reduce((s, [, o]) => s + o.length, 0);
+        return `<div class="tgrupp"><h3>${esc(namn)}</h3><div class="byggpool">${ord.map((o, k) => `<button class="bricka" data-n="${start + k}">${esc(o)}</button>`).join('')}</div></div>`;
+      }).join('')}</div>
+      <div class="rad egetord"><label>${LT.eget} <input id="teget" type="text" maxlength="30" lang="${SPR}" autocomplete="off"></label><button class="knapp ljus" id="tlagg">${LT.lagg}</button></div>
+      <div class="rad"><button class="knapp ljus" id="tillbaka">← ${L.tillbaka}</button></div></div>
+      <div id="storvy" class="storvy" hidden role="dialog" aria-modal="true" aria-label="${LT.stort}"><p id="stortext" lang="${SPR}"></p><button class="knapp" id="stang">${LT.stang}</button></div>`;
+    const radEl = document.getElementById('byggsvar');
+    const text = () => { const t = rad.join(' ').replace(/ ([?.!,])/g, '$1'); return t.charAt(0).toUpperCase() + t.slice(1); };
+    function rita() {
+      radEl.innerHTML = rad.map((o, n) => `<button class="bricka" data-n="${n}">${esc(o)}</button>`).join('') || `<span class="tomt">${LT.tom}</span>`;
+      radEl.querySelectorAll('.bricka').forEach(b => b.onclick = () => { rad.splice(+b.dataset.n, 1); rita(); });
+    }
+    yta.querySelectorAll('.ordtavla .bricka').forEach(b => b.onclick = () => { rad.push(alla[+b.dataset.n]); rita(); });
+    draFlytta = (fz, fn, tz, ti) => {
+      if (fz === 'tavla' && tz === 'svar') rad.splice(ti, 0, alla[fn]);
+      else if (fz === 'svar' && tz === 'svar') rad.splice(ti, 0, rad.splice(fn, 1)[0]);
+      else if (fz === 'svar' && tz === 'tavla') rad.splice(fn, 1);
+      rita();
+    };
+    const eget = document.getElementById('teget');
+    const lagg = () => { const v = eget.value.trim(); if (v) { rad.push(v); rita(); eget.value = ''; eget.focus(); } };
+    document.getElementById('tlagg').onclick = lagg;
+    eget.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); lagg(); } });
+    document.getElementById('tlas').onclick = () => { if (rad.length) tala(text(), 0.9); };
+    document.getElementById('trensa').onclick = () => { rad = []; rita(); };
+    const storvy = document.getElementById('storvy');
+    document.getElementById('tstor').onclick = () => { if (!rad.length) return; document.getElementById('stortext').textContent = text(); storvy.hidden = false; document.getElementById('stang').focus(); };
+    document.getElementById('stang').onclick = () => { storvy.hidden = true; document.getElementById('tstor').focus(); };
+    document.getElementById('tillbaka').onclick = tillbaka;
+    rita();
+    yta.querySelector('.ordtavla .bricka').focus();
   }
 
   function resultat(namn, poang, antal, igen) {
@@ -177,28 +294,28 @@
   // Läs- och hörförståelse: text + fyra frågor med fyra alternativ (rätt svar står först i datan)
   function textStart(typ) {
     const texter = typ === 'las' ? (window.LASTEXTER || []) : (window.HORTEXTER || []);
-    valj(T2.valjText, texter.map(t => `<span class="nivatagg">${T2.niva} ${t.niva}</span> <span lang="en">${esc(t.titel)}</span>`), i => textOvning(typ, texter[i]));
+    valj(T2.valjText, texter.map(t => `<span class="nivatagg">${T2.niva} ${t.niva}</span> <span lang="${SPR}">${esc(t.titel)}</span>`), i => textOvning(typ, texter[i]));
   }
   function textOvning(typ, t, redo) {
     if (typ === 'hor' && !redo && t.nyckelord) return fore(t);
     const namn = (typ === 'las' ? T2.las : T2.hor) + ' · ' + t.titel;
     let poang = 0, besvarade = 0;
     const lyssna = typ === 'hor' ? `<div class="rad lyssnarad">
-        ${['uk', 'us'].filter(v => t.a && t.a[v]).map(v => `<button class="ljud ${v}" data-src="${upp}${t.a[v]}">${flagg(v)} ${esc(LARARE[v])}</button>`).join('')}
-        ${t.a && (t.a.uk || t.a.us) ? '' : `<button class="knapp" id="tts">${T2.lyssna}</button><button class="knapp ljus" id="tts-l">${T2.langsamt}</button><span class="liten">${flagg('uk')} ${T2.datorrost}</span>`}
+        ${(SV ? ['sv'] : ['uk', 'us']).filter(v => t.a && t.a[v]).map(v => `<button class="ljud ${v}" data-src="${upp}${t.a[v]}">${flagg(SV ? 'se' : v)} ${SV ? '▶ Lyssna' : esc(LARARE[v])}</button>`).join('')}
+        ${t.a && Object.keys(t.a).length ? '' : `<button class="knapp" id="tts">${T2.lyssna}</button><button class="knapp ljus" id="tts-l">${T2.langsamt}</button><span class="liten">${flagg(SV ? 'se' : 'uk')} ${T2.datorrost}</span>`}
       </div>` : '';
     const meningar = t.text.match(/[^.!?]+[.!?"]*/g) || [t.text];
     const steg = typ === 'hor' ? `<details class="stegvis"><summary>${T2.stegvis}</summary><div class="rad">
         <button class="knapp ljus" id="mfore" aria-label="${T2.foreg}">◀</button><button class="knapp" id="mspela">▶ <span id="mnr">${T2.mening} 1 ${L.av} ${meningar.length}</span></button>
         <button class="knapp ljus" id="mnasta" aria-label="${T2.nastaM}">▶▶</button></div><p class="liten">${T2.stegvisText}</p></details>
-        ${t.nyckelord ? `<details class="stegvis"><summary>${T2.nyckel}</summary><ul class="nyckelord">${t.nyckelord.map(([a, b]) => `<li><b lang="en">${esc(a)}</b> <span lang="sv">${esc(b)}</span></li>`).join('')}</ul></details>` : ''}` : '';
-    const textHtml = `<div class="lastext" lang="en" id="lastext"${typ === 'hor' ? ' hidden' : ''}><h3>${esc(t.titel)}</h3><p>${esc(t.text)}</p></div>`;
+        ${t.nyckelord ? `<details class="stegvis"><summary>${T2.nyckel}</summary><ul class="nyckelord">${t.nyckelord.map(([a, b]) => `<li><b lang="${SPR}">${esc(a)}</b> <span lang="sv">${esc(b)}</span></li>`).join('')}</ul></details>` : ''}` : '';
+    const textHtml = `<div class="lastext" lang="${SPR}" id="lastext"${typ === 'hor' ? ' hidden' : ''}><h3>${esc(t.titel)}</h3><p>${esc(t.text)}</p></div>`;
     yta.innerHTML = `<div class="ovkort bred"><p class="ovnr">${esc(namn)} · ${T2.niva} ${t.niva}</p>${lyssna}${steg}${textHtml}
       <h3 class="fragrubrik">${T2.fragor}</h3>
       ${t.fragor.map(([q, alt], k) => {
         const blandat = blanda(alt.map((a, n) => ({ a, ratt: n === 0 })));
-        return `<div class="textfraga" data-k="${k}"><p class="ovq" lang="en">${k + 1}. ${esc(q)}</p><div class="alt">${blandat.map(x =>
-          `<button lang="en" data-r="${x.ratt ? 1 : 0}">${esc(x.a)}</button>`).join('')}</div></div>`;
+        return `<div class="textfraga" data-k="${k}"><p class="ovq" lang="${SPR}">${k + 1}. ${esc(q)}</p><div class="alt">${blandat.map(x =>
+          `<button lang="${SPR}" data-r="${x.ratt ? 1 : 0}">${esc(x.a)}</button>`).join('')}</div></div>`;
       }).join('')}
       <div class="svar" id="svar"></div></div>`;
     if (typ === 'hor') {
@@ -235,8 +352,8 @@
     lista.hidden = true;
     yta.innerHTML = `<div class="ovkort bred"><p class="ovnr">${esc(T2.hor + ' · ' + t.titel)} · ${T2.niva} ${t.niva}</p>
       <h2>${T2.foreRubrik}</h2><p>${T2.foreText}</p>
-      <h3>${T2.nyckel}</h3><ul class="nyckelord">${t.nyckelord.map(([a, b]) => `<li><button class="lyssna-ord" data-text="${esc(a)}" aria-label="${esc(a)}">▶</button><b lang="en">${esc(a)}</b> <span lang="sv">${esc(b)}</span></li>`).join('')}</ul>
-      <h3>${T2.lyssnaEfter}</h3><ol class="forefragor" lang="en">${t.fragor.map(([q]) => `<li>${esc(q)}</li>`).join('')}</ol>
+      <h3>${T2.nyckel}</h3><ul class="nyckelord">${t.nyckelord.map(([a, b]) => `<li><button class="lyssna-ord" data-text="${esc(a)}" aria-label="${esc(a)}">▶</button><b lang="${SPR}">${esc(a)}</b> <span lang="sv">${esc(b)}</span></li>`).join('')}</ul>
+      <h3>${T2.lyssnaEfter}</h3><ol class="forefragor" lang="${SPR}">${t.fragor.map(([q]) => `<li>${esc(q)}</li>`).join('')}</ol>
       <p class="liten">${T2.gissa}</p>
       <div class="rad"><button class="knapp stor-knapp" id="redo">${T2.redo}</button><button class="knapp ljus" id="tillbaka">← ${L.tillbaka}</button></div></div>`;
     yta.querySelectorAll('.lyssna-ord').forEach(b => b.onclick = () => tala(b.dataset.text, 0.8));
@@ -296,7 +413,7 @@
       yta.innerHTML = `<div class="ovkort bred"><p class="ovnr">${T3.gradera} · ${i + 1} ${L.av} ${skalor.length}</p>
         <p class="ovq">${T3.graderaFraga}</p>
         <div class="skala"><span>${esc(sk.fran[en ? 1 : 0])}</span><span class="pil" aria-hidden="true">${sk.e}</span><span>${esc(sk.till[en ? 1 : 0])}</span></div>
-        <div class="byggsvar skalsvar" id="byggsvar" lang="en"></div><div class="byggpool" id="byggpool" lang="en"></div>
+        <div class="byggsvar skalsvar" id="byggsvar" data-zon="svar" lang="en"></div><div class="byggpool" id="byggpool" data-zon="pool" lang="en"></div>
         <div class="rad"><button class="knapp" id="kontrollera" disabled>${T2.kontrollera}</button><button class="knapp ljus" id="angra">${T2.angra}</button></div>
         <div class="svar" id="svar"></div></div>`;
       const svarEl = document.getElementById('byggsvar'), poolEl = document.getElementById('byggpool'), kontr = document.getElementById('kontrollera');
@@ -308,6 +425,7 @@
         poolEl.querySelectorAll('.bricka').forEach(b => b.onclick = () => { tala(b.textContent, 0.9); svar.push(pool.splice(+b.dataset.n, 1)[0]); rita(); (poolEl.querySelector('.bricka') || kontr).focus(); });
       }
       rita();
+      draFlytta = (fz, fn, tz, ti) => { const fran = fz === 'svar' ? svar : pool, till = tz === 'svar' ? svar : pool; till.splice(ti, 0, fran.splice(fn, 1)[0]); rita(); };
       document.getElementById('angra').onclick = () => { pool = pool.concat(svar); svar = []; rita(); };
       kontr.onclick = () => {
         const ratt = svar.join('|') === sk.ord.join('|');
@@ -342,6 +460,8 @@
     { id: 'bygg', namn: T2.bygg, text: T2.byggText, ok: () => !!window.MENINGAR, starta: byggStart },
     { id: 'las', namn: T2.las, text: T2.lasText, ok: () => (window.LASTEXTER || []).length > 0, starta: () => textStart('las') },
     { id: 'hortext', namn: T2.hor, text: T2.horText, ok: () => (window.HORTEXTER || []).length > 0, starta: () => textStart('hor') },
+    { id: 'tavla', namn: 'Säg det med ord', text: SV ? 'Dra ord till en rad och bygg det du vill säga. Datorn kan läsa upp det.' : 'Bygg det du vill säga på engelska med färdiga ord. Datorn kan läsa upp det.',
+      ok: () => !!window.ORDTAVLA, starta: tavla },
   ];
   const ORDOVN = [
     { id: 'memory', namn: T3.memory, text: T3.memoryText, ok: () => ORD.length >= 6, starta: memory },
@@ -364,10 +484,11 @@
   const lista = document.getElementById('ovlistor'), yta = document.getElementById('ovning');
   if (!lista) return;
   const kort = o => `<li><button data-id="${o.id}"${o.ok() ? '' : ' disabled'}><b>${esc(o.namn)}</b><span>${esc(o.ok() ? o.text : L.behover)}</span></button></li>`;
-  document.getElementById('ovningar').innerHTML = OVNINGAR.map(kort).join('');
-  document.getElementById('ovningar').innerHTML += ORDOVN.map(kort).join('');
-  document.getElementById('ovningar2').innerHTML = TEXTOVN.map(kort).join('');
-  document.getElementById('ovningar3').innerHTML = LJUDOVN.map(kort).join('');
+  const fyll = (id, ovn) => { const el = document.getElementById(id); if (el) el.innerHTML = ovn.map(kort).join(''); };
+  fyll('ovningar', OVNINGAR.concat(ORDOVN));
+  fyll('ovningar2', TEXTOVN);
+  fyll('ovningar3', LJUDOVN);
+  draSlapp(yta);
   // Alltid synlig väg tillbaka till listan medan en övning pågår
   const ovtopp = document.createElement('p');
   ovtopp.className = 'ovtopp'; ovtopp.hidden = true;

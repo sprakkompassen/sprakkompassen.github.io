@@ -1,6 +1,9 @@
 # Språkkompassen
 
-Engelska och svenska i skolan. Svenska sidor i roten, engelska i `en/`. Alla länkar är relativa, så sajten fungerar oavsett adress.
+Engelska och svenska i skolan. En version av sajten, med menyer och instruktioner på svenska. Startsidan har två val: **Svenska** (`svenska.html`) och **Engelska** (`engelska.html`). Alla länkar är relativa, så sajten fungerar oavsett adress.
+
+- **Övningar på svenska** (`svenska-ovningar.html`) – läsförståelse, hörförståelse, bygg meningar (dra och släpp) och Säg det med ord. Innehåll i `_kalla/sv_ovn.py`. Egna inspelningar av hörtexterna: `ljud/text-<id>-sv.m4a`.
+- Min inspelning är pausad tills vidare (koden finns kvar i `_kalla/svenska.py`).
 
 - **Ordbanken** – engelska ord med 🇺🇸 amerikanskt och 🇬🇧 brittiskt uttal, inspelat av lärare.
 - **Övningar** – bild och ord, svenska till engelska, US eller UK?, lyssna och välj.

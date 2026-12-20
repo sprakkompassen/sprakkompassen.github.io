@@ -282,6 +282,15 @@
     yta.querySelector('.ordtavla .bricka').focus();
   }
 
+  // Resultat under en övning som redan syns (sant/falskt, dialog)
+  function resultatHar(el, poang, antal, igen) {
+    const s = Math.round(poang / antal * 5);
+    el.innerHTML = `<p class="stor" aria-hidden="true">${'★'.repeat(s)}${'☆'.repeat(5 - s)}</p><p><strong>${L.resultat(poang, antal)}</strong></p>
+      <div class="rad"><button class="knapp" id="igenH">${L.igen}</button><button class="knapp ljus" id="tillbakaH">${L.tillbaka}</button></div>`;
+    document.getElementById('igenH').onclick = igen;
+    document.getElementById('tillbakaH').onclick = tillbaka;
+    document.getElementById('igenH').focus();
+  }
   function resultat(namn, poang, antal, igen) {
     const s = Math.round(poang / antal * 5);
     yta.innerHTML = `<div class="ovkort"><p class="ovnr">${esc(namn)}</p><p class="stor" aria-hidden="true">${'★'.repeat(s)}${'☆'.repeat(5 - s)}</p><p>${L.resultat(poang, antal)}</p>
@@ -293,7 +302,7 @@
 
   // Läs- och hörförståelse: text + fyra frågor med fyra alternativ (rätt svar står först i datan)
   function textStart(typ) {
-    const texter = typ === 'las' ? (window.LASTEXTER || []) : (window.HORTEXTER || []);
+    const texter = (typ === 'las' ? (window.LASTEXTER || []) : (window.HORTEXTER || [])).slice().sort((a, b) => a.niva - b.niva);
     valj(T2.valjText, texter.map(t => `<span class="nivatagg">${T2.niva} ${t.niva}</span> <span lang="${SPR}">${esc(t.titel)}</span>`), i => textOvning(typ, texter[i]));
   }
   function textOvning(typ, t, redo) {
@@ -314,8 +323,8 @@
       <h3 class="fragrubrik">${T2.fragor}</h3>
       ${t.fragor.map(([q, alt], k) => {
         const blandat = blanda(alt.map((a, n) => ({ a, ratt: n === 0 })));
-        return `<div class="textfraga" data-k="${k}"><p class="ovq" lang="${SPR}">${k + 1}. ${esc(q)}</p><div class="alt">${blandat.map(x =>
-          `<button lang="${SPR}" data-r="${x.ratt ? 1 : 0}">${esc(x.a)}</button>`).join('')}</div></div>`;
+        return `<div class="textfraga" data-k="${k}"><p class="ovq" lang="${SPR}">${k + 1}. ${esc(q)}</p><div class="alt abcd">${blandat.map((x, n) =>
+          `<button lang="${SPR}" data-r="${x.ratt ? 1 : 0}"><span class="bokstav" aria-hidden="true">${'ABCD'[n]}</span><span>${esc(x.a)}</span></button>`).join('')}</div></div>`;
       }).join('')}
       <div class="svar" id="svar"></div></div>`;
     if (typ === 'hor') {
@@ -484,10 +493,14 @@
   const lista = document.getElementById('ovlistor'), yta = document.getElementById('ovning');
   if (!lista) return;
   const kort = o => `<li><button data-id="${o.id}"${o.ok() ? '' : ' disabled'}><b>${esc(o.namn)}</b><span>${esc(o.ok() ? o.text : L.behover)}</span></button></li>`;
+  // Tio övningar med nivå 1–3 (ovn10.js)
+  const FLER = window.SK_FLER ? window.SK_FLER({ esc, blanda, tala, SV, SPR, L, T2, yta, lista, valj, resultat, starta, tillbaka,
+    setDra: f => { draFlytta = f; }, resultatHar }) : { ord: [], text: [], lyssna: [] };
   const fyll = (id, ovn) => { const el = document.getElementById(id); if (el) el.innerHTML = ovn.map(kort).join(''); };
-  fyll('ovningar', OVNINGAR.concat(ORDOVN));
-  fyll('ovningar2', TEXTOVN);
-  fyll('ovningar3', LJUDOVN);
+  const ALLA = OVNINGAR.concat(ORDOVN, TEXTOVN, LJUDOVN, FLER.ord, FLER.text, FLER.lyssna);
+  fyll('ovningar', (SV ? [] : OVNINGAR.concat(ORDOVN)).concat(FLER.ord));
+  fyll('ovningar2', TEXTOVN.concat(FLER.text));
+  fyll('ovningar3', (SV ? [] : LJUDOVN).concat(FLER.lyssna));
   draSlapp(yta);
   // Alltid synlig väg tillbaka till listan medan en övning pågår
   const ovtopp = document.createElement('p');
@@ -502,7 +515,7 @@
     ovtopp.hidden = false;
     window.scrollTo(0, ovtopp.offsetTop - 20);
     const o = OVNINGAR.find(x => x.id === b.dataset.id);
-    if (o) starta(o); else TEXTOVN.concat(ORDOVN, LJUDOVN).find(x => x.id === b.dataset.id).starta();
+    if (o) starta(o); else ALLA.find(x => x.id === b.dataset.id).starta();
   });
   // Webbläsarens bakåtknapp (och bakåt-svep på mobilen) stänger övningen i stället för att lämna sidan
   function stang() { if (window.speechSynthesis) speechSynthesis.cancel(); yta.innerHTML = ''; ovtopp.hidden = true; lista.hidden = false; lista.querySelector('button').focus(); }
@@ -543,6 +556,7 @@
         const a = f.alt[+b.dataset.k];
         yta.querySelectorAll('.alt button').forEach(x => { x.disabled = true; if (f.alt[+x.dataset.k].ratt) x.classList.add('ratt'); });
         if (a.ratt) poang++; else b.classList.add('fel');
+        if (a.vid) a.vid(a.ratt);
         const facit = f.alt.find(x => x.ratt).text;
         document.getElementById('svar').innerHTML = `<p><strong>${a.ratt ? L.ratt : L.fel + ' ' + esc(facit) + '.'}</strong></p>${f.efter ? `<p class="efter" lang="en">${esc(f.efter)}</p>` : ''}<button class="knapp" id="nasta">${L.nasta} →</button>`;
         const n = document.getElementById('nasta'); n.focus();

@@ -285,3 +285,55 @@ body.drar .byggsvar{border-color:var(--d);background:#fff}
 .tgrupp h3{font-size:15px;text-transform:uppercase;letter-spacing:.4px;color:#6B6258;margin:0 0 8px}
 .ordtavla .bricka{font-size:17px;padding:8px 12px}
 .egetord input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid #0000002a;margin-left:6px;max-width:180px}
+/* Tio övningar med nivå 1–3 */
+.placera{margin:14px 0;font-size:18px;line-height:2.4}
+.fack{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:90px;min-height:48px;padding:4px 8px;border:2px dashed #0000002a;border-radius:14px;background:#FCF9F4;vertical-align:middle;cursor:pointer;line-height:1.2}
+.fack:focus-visible{outline:3px solid var(--d);outline-offset:2px}
+.fack .tomt{color:#9A9188}
+.fack.ratt{border:2px solid #6F8F5E;background:#EAF4EA}.fack.fel{border:2px solid #B5654B;background:#FDEBE7}
+.fack .facit{flex-basis:100%;font-size:13px;color:#6F8F5E;font-weight:700}
+.fack .bricka{background:#fff}
+.placera.bild{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;line-height:1.2}
+.bildkort{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:18px;background:var(--l)}
+.bildemo{font-size:56px;line-height:1}
+.bildkort .fack{width:100%;justify-content:center}
+.placera.grupper{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;line-height:1.2}
+.gruppkort{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;background:var(--l)}
+.gruppkort b{font-family:Fraunces,Georgia,serif;font-size:20px;color:var(--d)}
+.gruppkort .fack{min-height:110px;align-content:flex-start;width:100%;box-sizing:border-box}
+.placera.lucktext{background:#fff;border-radius:16px;padding:6px 4px}
+.lucka{min-width:110px}
+.bricka.vald{background:var(--d);color:#fff;outline:3px solid var(--m);outline-offset:2px}
+.byggsvar.block,.byggpool.block{flex-direction:column;align-items:stretch}
+.byggsvar.block{display:grid;grid-template-columns:auto 1fr;align-items:center}
+.byggsvar.block .tomt{grid-column:1/-1}
+.block .bricka{text-align:left;font-size:17px;font-weight:600}
+.block .nr{font-weight:700;color:var(--d);padding-right:4px}
+.facitlista{background:#EAF4EA;border-radius:12px;padding:10px 10px 10px 34px}
+.svarbubbla{font-size:clamp(22px,3.4vw,32px)}
+.sflista{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.sflista li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:#FCF9F4;font-size:17px}
+.sfknappar{display:flex;gap:8px}
+.sfknappar button{font:inherit;font-weight:600;font-size:15px;padding:8px 14px;border-radius:999px;border:2px solid #0000001f;background:#fff;cursor:pointer}
+.sfknappar button.ratt{background:#EAF4EA;border-color:#6F8F5E}.sfknappar button.fel{background:#FDEBE7;border-color:#B5654B}
+.lgrid{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.lgrid button{width:100%;aspect-ratio:1;font-size:46px;border-radius:20px;border:2px solid #0000001a;background:#fff;cursor:pointer}
+.lgrid button.ratt{background:#EAF4EA;border-color:#6F8F5E}.lgrid button.fel{background:#FDEBE7;border-color:#B5654B}
+.instr{font-size:clamp(20px,3vw,28px)}
+.chatt{list-style:none;padding:0;margin:16px 0;display:flex;flex-direction:column;gap:10px}
+.chatt li{max-width:80%;padding:10px 14px;border-radius:18px;font-size:17px;display:flex;gap:8px;align-items:flex-start}
+.chatt li.a{background:#F1ECE4;align-self:flex-start;border-bottom-left-radius:4px}
+.chatt li.du{background:var(--l);color:var(--d);font-weight:600;align-self:flex-end;border-bottom-right-radius:4px}
+.alt button.fel{background:#FDEBE7}
+.startdel{margin:14px 0;padding:12px 14px;border-radius:16px;background:#FCF9F4}
+.startdel h3{margin:0 0 8px}
+.skrivzon textarea{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:1px solid #0000002a;margin-top:8px}
+.ordbank10{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.ordchip{font:inherit;font-size:15px;padding:5px 12px;border-radius:999px;border:0;background:var(--l);color:var(--d);font-weight:600;cursor:pointer}
+.burkstatus{display:flex;flex-wrap:wrap;gap:14px;font-size:16px}
+.skrivord{font:inherit;font-size:22px;padding:8px 12px;border-radius:12px;border:2px solid #0000002a;max-width:240px}
+@media(max-width:560px){.bildemo{font-size:44px}.placera.bild{grid-template-columns:repeat(2,1fr)}.lgrid button{font-size:38px}.chatt li{max-width:92%}}
+.alt.abcd button{display:flex;align-items:center;gap:12px;text-align:left}
+.bokstav{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid currentColor;font-weight:700;font-size:15px;opacity:.75}
+.alt.abcd button.ratt .bokstav{background:#6F8F5E;border-color:#6F8F5E;color:#fff;opacity:1}
+.alt.abcd button.fel .bokstav{background:#B5654B;border-color:#B5654B;color:#fff;opacity:1}

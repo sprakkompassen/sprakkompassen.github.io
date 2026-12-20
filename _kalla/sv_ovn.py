@@ -115,6 +115,71 @@ SV_HORTEXTER = [
             ('Varför byts soppan mot lasagne?', ['Det kom fel leverans', 'Eleverna ville det', 'Soppan tog slut', 'Kocken var sjuk']),
             ('Var röstar man om caféets namn?', ['I lådan vid entrén', 'På datorn', 'Hos sin mentor', 'I matsalen']),
         ]),
+    # Nikolas texter med egna inspelningar (2026-12-20)
+    dict(id='gamlaboken', niva=2, titel='Meddelandet i den gamla boken',
+         nyckelord=[('avta', 'bli mindre, minska'), ('sliten', 'gammal och använd'), ('veckla ut', 'öppna något som är vikt'),
+                    ('springa', 'en smal öppning'), ('rostig', 'har fått rost, är gammal och brun'), ('bevara', 'spara, ta hand om'),
+                    ('bibliotekarie', 'en person som arbetar på ett bibliotek'), ('fynd', 'något man har hittat')], text=(
+        'Det var en regnig torsdagseftermiddag när Elias bestämde sig för att stanna kvar i skolbiblioteket. Hans kompisar hade redan gått hem, '
+        'men Elias väntade på att regnet skulle avta innan han cyklade hem. '
+        'Medan han väntade gick han runt bland bokhyllorna. Han tyckte egentligen inte särskilt mycket om att läsa, men ibland kunde gamla böcker vara ganska intressanta. '
+        'Längst in i biblioteket hittade han en bok med ett mörkblått omslag. Den såg sliten ut och saknade titel. '
+        'När Elias öppnade boken föll ett vikt papper ut på golvet. Han plockade upp det och vecklade försiktigt ut det. På pappret stod det: '
+        '”Om du har hittat detta meddelande betyder det att någon äntligen har öppnat boken igen. Leta där tiden står stilla.” '
+        'Elias läste meddelandet flera gånger. Vad kunde det betyda? Han funderade en stund och tittade sedan mot bibliotekets gamla väggklocka. '
+        'Den hade stannat på tio över tre. '
+        'Bakom klockan upptäckte han en liten springa i väggen. Där låg en rostig nyckel och ytterligare en lapp. På den stod det: ”Vissa historier är värda att bevara.” '
+        'Nyckeln passade till ett litet skåp längst ner i en bokhylla. När Elias öppnade det hittade han ett gammalt fotografi av skolans första bibliotekarie. '
+        'På baksidan stod ett datum från 1968 och en kort hälsning till framtidens elever. '
+        'Elias blev förvånad. Han hade trott att han bara skulle vänta ut regnet, men nu hade han upptäckt en liten del av skolans historia. '
+        'När han till slut gick hem hade regnet slutat. Han bestämde sig för att berätta om fyndet för sin lärare nästa dag.'),
+        fragor=[
+            ('Varför stannade Elias kvar i skolbiblioteket?', ['Han väntade på att regnet skulle avta.', 'Han skulle träffa sin lärare.', 'Han hade glömt sina böcker.', 'Han skulle hjälpa bibliotekarien.']),
+            ('Hur beskrivs boken som Elias hittar?', ['Den har ett slitet, mörkblått omslag och saknar titel.', 'Den är ny och har ett rött omslag.', 'Den är stor och har många bilder.', 'Den ligger på bibliotekariens skrivbord.']),
+            ('Vad händer när Elias öppnar boken?', ['Ett vikt papper faller ut.', 'En nyckel faller ut.', 'Ett fotografi ramlar ut.', 'En annan bok faller ut.']),
+            ('Vad betyder ledtråden ”Leta där tiden står stilla”?', ['Att leta vid den gamla väggklockan.', 'Att leta i en historiebok.', 'Att leta utanför skolan.', 'Att leta i klassrummet.']),
+            ('Vilken tid visar den gamla klockan?', ['Tio över tre.', 'Fem över tio.', 'Halv fyra.', 'Fem över tre.']),
+            ('Vad hittar Elias bakom klockan?', ['En rostig nyckel och en lapp.', 'Ett fotografi och en bok.', 'En gammal karta.', 'En gammal klocka.']),
+            ('Vad finns i det lilla skåpet?', ['Ett fotografi av skolans första bibliotekarie.', 'Gamla skolböcker.', 'Ett brev från Elias föräldrar.', 'En samling mynt.']),
+            ('Vad kan man dra för slutsats om meddelandet i boken?', ['Någon ville bevara skolans historia för framtiden.', 'Någon ville skrämma eleverna.', 'Någon hade glömt sina läxor.', 'Någon ville sälja gamla böcker.']),
+        ]),
+    dict(id='anteckningsboken', niva=3, titel='Anteckningsboken i förrådet',
+         nyckelord=[('förråd', 'ett rum där man förvarar saker'), ('läktare', 'platser där publiken sitter och tittar'), ('nyfikenheten tog över', 'hon ville så gärna veta mer'),
+                    ('understruken', 'med ett streck under'), ('träpanel', 'en vägg av träplankor'), ('omtanke', 'att bry sig om andra'),
+                    ('gemenskap', 'att höra ihop med andra'), ('anonym', 'ingen vet vem det gäller')], text=(
+        'Det var nästan mörkt när Samira klev av bussen vid den gamla idrottsplatsen. Hon hade egentligen tänkt åka hem direkt efter skolan, '
+        'men hennes lärare hade bett henne hämta en låda med fotografier från föreningens förråd. Skolan skulle ordna en utställning om hur området '
+        'hade förändrats genom åren, och Samira hade fått ansvar för att välja ut några bilder. '
+        'Förrådet låg bakom läktaren, i en låg byggnad som mest verkade användas för att förvara trasiga stolar och gammal utrustning. '
+        'Samira låste upp dörren och tände lampan. Den blinkade ett par gånger innan rummet fylldes av ett svagt, gulaktigt sken. '
+        'Lådan stod längst in under ett bord. När Samira drog fram den hörde hon något skrapa mot golvet. Det var en tunn anteckningsbok som hade fastnat bakom lådan. '
+        'Omslaget var slitet och på framsidan stod ett namn skrivet med blå penna: ”M. Lind, 1989”. '
+        'Hon borde ha lagt tillbaka den och gått därifrån, men nyfikenheten tog över. På de första sidorna fanns listor över matcher och träningar. '
+        'Längre fram hade någon skrivit om en stormig höstkväll då delar av idrottsplatsens gamla träbyggnad skadades. '
+        'Samira kände igen platsen från fotografierna, men hon hade aldrig hört talas om händelsen. '
+        'På en sida fanns en mening som var understruken två gånger: ”Det viktigaste finns inte alltid på bilden.” '
+        'Under meningen stod en kort anteckning: ”Titta bakom den tredje plankbiten från dörren.” '
+        'Samira såg sig omkring. Bakom dörren satt en vägg av träpanel. Hon räknade plankorna och tryckte försiktigt på den tredje. Den rörde sig. '
+        'Bakom den låg ett kuvert, skyddat av en genomskinlig plastficka. I kuvertet fanns ett fotografi av ett ungdomslag och ett brev. '
+        'Brevet var skrivet av en tidigare tränare. Han berättade att laget hade samlat in pengar för att kunna köpa nya matchtröjor åt en spelare vars familj hade det svårt. '
+        'Ingen skulle få veta vem hjälpen var till för. ”Vi ville att alla skulle känna att de hörde hemma här”, stod det i slutet. '
+        'Samira blev sittande en stund. Hon hade väntat sig att hitta något spännande eller gammalt, kanske en bortglömd medalj. '
+        'I stället hade hon hittat en berättelse om omtanke och gemenskap. Den kändes på något sätt viktigare än själva fotografiet. '
+        'Nästa dag tog hon med sig anteckningsboken och brevet till sin lärare. De bestämde att brevet skulle visas på utställningen, '
+        'men utan att försöka ta reda på vem spelaren var. Samira valde också ut ett fotografi från samma år. Nu förstod hon vad den understrukna meningen betydde: '
+        'en bild kunde visa vilka som var där, men inte alltid vad människor hade gjort för varandra.'),
+        fragor=[
+            ('Varför åkte Samira till den gamla idrottsplatsen?', ['Hon skulle hämta fotografier till en skolutställning.', 'Hon skulle träffa en kompis efter skolan.', 'Hon hade glömt sin träningsväska i förrådet.', 'Hon skulle hjälpa till att städa läktaren.']),
+            ('Hur beskrivs förrådet?', ['Som en låg byggnad där gammal och trasig utrustning förvarades.', 'Som en ny och välordnad byggnad.', 'Som ett stort rum fullt av träningsredskap.', 'Som ett låst rum inne i skolans huvudbyggnad.']),
+            ('Vad hittar Samira bakom lådan?', ['En sliten anteckningsbok.', 'En medalj från en gammal turnering.', 'En nyckel med ett namn på.', 'Ett fotografi av en tränare.']),
+            ('Vad handlar de första sidorna i anteckningsboken främst om?', ['Matcher och träningar.', 'Skolans historia.', 'Samiras familj.', 'Planer på att bygga en ny idrottshall.']),
+            ('Vad upptäcker Samira när hon läser om den stormiga höstkvällen?', ['Att en del av den gamla träbyggnaden hade skadats.', 'Att föreningen hade flyttat till en annan stad.', 'Att laget hade vunnit en viktig match.', 'Att förrådet hade varit stängt i flera år.']),
+            ('Varför tror du att meningen ”Det viktigaste finns inte alltid på bilden” var understruken?', ['För att berättelsen bakom ett fotografi kan vara viktigare än det som syns.', 'För att fotografierna var dåligt tagna.', 'För att någon ville påminna sig om att skriva fler anteckningar.', 'För att fotografiet hade försvunnit.']),
+            ('Vad hittar Samira bakom den tredje plankbiten?', ['Ett kuvert med ett fotografi och ett brev.', 'En låda med gamla matchtröjor.', 'En lista över alla spelare i föreningen.', 'En medalj och ett gammalt protokoll.']),
+            ('Varför samlade ungdomslaget in pengar enligt brevet?', ['För att en spelare skulle få matchtröjor.', 'För att renovera förrådet.', 'För att ordna en avslutningsfest.', 'För att köpa nya bollar till laget.']),
+            ('Varför bestämmer Samira och läraren att inte försöka ta reda på vem spelaren var?', ['De vill respektera att hjälpen skulle vara anonym.', 'De tror att namnet redan står på fotografiet.', 'De vill att spelaren ska synas på utställningen.', 'De har inte tid att undersöka saken.']),
+            ('Vilket påstående sammanfattar bäst textens budskap?', ['Små handlingar av omtanke kan betyda mycket för andra.', 'Gamla förråd innehåller ofta värdefulla föremål.', 'Det är viktigt att dokumentera alla idrottsresultat.', 'Fotografier berättar alltid hela sanningen om det förflutna.']),
+        ]),
 ]
 
 # SÄG DET MED ORD: fri ordtavla. Eleven drar ord till en rad och kan låta datorn läsa upp eller visa meningen stort.

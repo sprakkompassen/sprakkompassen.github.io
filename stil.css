@@ -347,13 +347,7 @@ body.drar .byggsvar{border-color:var(--d);background:#fff}
 .sprakval{border-top-width:20px}
 .ovkort{border-top:8px solid var(--m)}
 .rand i{height:8px}
-/* Startsidans band i flaggornas färger */
+/* Startsidans band: Svenska mörkblå, Engelska mörkröd (från färgskalan) */
 .sprakval{position:relative;overflow:hidden;border-top:0;padding-top:52px}
-.sprakval::before{content:"";position:absolute;left:0;right:0;top:0;height:24px}
-.band-se::before{background:linear-gradient(90deg,transparent 0 22%,#FECC02 22% 30%,transparent 30%),linear-gradient(#006AA7 0 38%,#FECC02 38% 62%,#006AA7 62%)}
-.band-en::before{background:
-  linear-gradient(90deg,transparent 0 23%,#fff 23% 24.5%,#C8102E 24.5% 27.5%,#fff 27.5% 29%,transparent 29%) 0 0/50% 100% no-repeat,
-  linear-gradient(#012169 0 34%,#fff 34% 40%,#C8102E 40% 60%,#fff 60% 66%,#012169 66%) 0 0/50% 100% no-repeat,
-  repeating-linear-gradient(#B22234 0 3.43px,#fff 3.43px 6.86px) 100% 0/50% 100% no-repeat}
-.band-en::after{content:"";position:absolute;top:0;left:50%;width:18%;height:13px;background:#3C3B6E}
-@media(max-width:560px){.sprakval{padding-top:40px}.sprakval::before{height:18px}.band-en::after{height:10px}}
+.sprakval::before{content:"";position:absolute;left:0;right:0;top:0;height:24px;background:var(--m)}
+@media(max-width:560px){.sprakval{padding-top:40px}.sprakval::before{height:18px}}

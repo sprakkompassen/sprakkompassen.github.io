@@ -77,6 +77,8 @@
   T2.stegvisText = en ? 'Listen to one sentence at a time, as many times as you want.' : 'Lyssna på en mening i taget, så många gånger du vill.';
   T2.foreg = en ? 'Previous sentence' : 'Föregående mening'; T2.nastaM = en ? 'Next sentence' : 'Nästa mening';
   T2.nyckel = en ? 'Key words' : 'Viktiga ord';
+  // Ordlistor: ordet med stor bokstav, och ett tankstreck före förklaringen
+  const stor = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
   T2.foreRubrik = en ? 'Before you listen' : 'Innan du lyssnar';
   T2.foreText = en ? 'Look at the key words and read the questions first. Then you know what to listen for.' : 'Titta på de viktiga orden och läs frågorna först. Då vet du vad du ska lyssna efter.';
   T2.lyssnaEfter = en ? 'Listen for this' : 'Lyssna efter det här';
@@ -317,7 +319,7 @@
     const steg = typ === 'hor' ? `<details class="stegvis"><summary>${T2.stegvis}</summary><div class="rad">
         <button class="knapp ljus" id="mfore" aria-label="${T2.foreg}">◀</button><button class="knapp" id="mspela">▶ <span id="mnr">${T2.mening} 1 ${L.av} ${meningar.length}</span></button>
         <button class="knapp ljus" id="mnasta" aria-label="${T2.nastaM}">▶▶</button></div><p class="liten">${T2.stegvisText}</p></details>
-        ${t.nyckelord ? `<details class="stegvis"><summary>${T2.nyckel}</summary><ul class="nyckelord">${t.nyckelord.map(([a, b]) => `<li><b lang="${SPR}">${esc(a)}</b> <span lang="sv">${esc(b)}</span></li>`).join('')}</ul></details>` : ''}` : '';
+        ${t.nyckelord ? `<details class="stegvis"><summary>${T2.nyckel}</summary><ul class="nyckelord">${t.nyckelord.map(([a, b]) => `<li><b lang="${SPR}">${esc(stor(a))}</b> – <span lang="sv">${esc(b)}</span></li>`).join('')}</ul></details>` : ''}` : '';
     const textHtml = `<div class="lastext" lang="${SPR}" id="lastext"${typ === 'hor' ? ' hidden' : ''}><h3>${esc(t.titel)}</h3><p>${esc(t.text)}</p></div>`;
     yta.innerHTML = `<div class="ovkort bred"><p class="ovnr">${esc(namn)} · ${T2.niva} ${t.niva}</p>${lyssna}${steg}${textHtml}
       <h3 class="fragrubrik">${T2.fragor}</h3>
@@ -361,7 +363,7 @@
     lista.hidden = true;
     yta.innerHTML = `<div class="ovkort bred"><p class="ovnr">${esc(T2.hor + ' · ' + t.titel)} · ${T2.niva} ${t.niva}</p>
       <h2>${T2.foreRubrik}</h2><p>${T2.foreText}</p>
-      <h3>${T2.nyckel}</h3><ul class="nyckelord">${t.nyckelord.map(([a, b]) => `<li><button class="lyssna-ord" data-text="${esc(a)}" aria-label="${esc(a)}">▶</button><b lang="${SPR}">${esc(a)}</b> <span lang="sv">${esc(b)}</span></li>`).join('')}</ul>
+      <h3>${T2.nyckel}</h3><ul class="nyckelord">${t.nyckelord.map(([a, b]) => `<li><button class="lyssna-ord" data-text="${esc(a)}" aria-label="${esc(a)}">▶</button><b lang="${SPR}">${esc(stor(a))}</b> – <span lang="sv">${esc(b)}</span></li>`).join('')}</ul>
       <h3>${T2.lyssnaEfter}</h3><ol class="forefragor" lang="${SPR}">${t.fragor.map(([q]) => `<li>${esc(q)}</li>`).join('')}</ol>
       <p class="liten">${T2.gissa}</p>
       <div class="rad"><button class="knapp stor-knapp" id="redo">${T2.redo}</button><button class="knapp ljus" id="tillbaka">← ${L.tillbaka}</button></div></div>`;

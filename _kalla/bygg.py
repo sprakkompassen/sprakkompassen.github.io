@@ -21,9 +21,9 @@ FARG = dict(bla=('#5E8AA6', '#3E5C70', '#E8F2F7'),        # Blue Organic (Nikola
             mint=('#9DBED1', '#3E5C70', '#E8F2F7'),       # ljusare blå
             gron=('#5F7F62', '#455C47', '#E6EFE6'),       # Green Organic
             mintgron=('#93B49A', '#455C47', '#E6EFE6'),   # ljusare grön
-            terra=('#C6625B', '#923933', '#FCEBE8'),      # Red Organic
-            rod=('#E58F84', '#923933', '#FCEBE8'),        # ljusare röd
-            aprikos=('#C6625B', '#923933', '#FCEBE8'),
+            terra=('#A0594C', '#7A3E33', '#F7EAE5'),      # Red Organic
+            rod=('#C98E80', '#7A3E33', '#F7EAE5'),        # ljusare röd
+            aprikos=('#A0594C', '#7A3E33', '#F7EAE5'),
             gul=('#F8C772', '#785113', '#FFF4E0'),        # Orange Organic, ljusare
             lila=('#E0A23F', '#785113', '#FFF4E0'),       # Orange Organic
             karamell=('#E0A23F', '#785113', '#FFF4E0'),
@@ -152,7 +152,7 @@ def sida(fil, titel, innehall, l, farg=None, aktiv=None, skript=(), amne='', omr
 <link rel="stylesheet" href="{upp}stil.css?v={version('stil.css')}">
 <style>:root{{--m:{m};--d:{d};--l:{lj}}}</style></head><body data-lang="{'en' if l else 'sv'}" data-upp="{upp}"{f' data-amne="{amne}"' if amne else ''}{f' data-omrade="{omrade}"' if omrade else ''}>
 <a class="hoppa" href="#innehall">{t('hoppa', l)}</a>
-<div class="rand" aria-hidden="true"><i style="background:#5E8AA6"></i><i style="background:#9DBED1"></i><i style="background:#5F7F62"></i><i style="background:#93B49A"></i><i style="background:#C6625B"></i><i style="background:#E0A23F"></i><i style="background:#F8C772"></i></div>
+<div class="rand" aria-hidden="true"><i style="background:#5E8AA6"></i><i style="background:#9DBED1"></i><i style="background:#5F7F62"></i><i style="background:#93B49A"></i><i style="background:#A0594C"></i><i style="background:#E0A23F"></i><i style="background:#F8C772"></i></div>
 <header><div class="wrap topp"><a class="logo" href="index.html"><img class="lm" src="{upp}bilder/kompass-liten.png" alt=""><span>{t('namn', l)}<small>{t('under', l)}</small></span></a>
 {meny}</header>
 <main id="innehall" class="wrap">{innehall}</main>
